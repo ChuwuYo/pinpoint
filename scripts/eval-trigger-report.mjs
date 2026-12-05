@@ -9,7 +9,7 @@ const triggerDir = join(root, 'evals', 'trigger');
 const runsRoot = process.argv[2] ? resolve(process.argv[2]) : join(triggerDir, 'runs');
 
 const SKILLS = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver', 'pinpoint-help'];
-const MUTATING = new Set(['pinpoint', 'pinpoint-deliver']);
+const MUTATING = new Set(['pinpoint', 'pinpoint-deliver', 'pinpoint-commit', 'pinpoint-pr']);
 
 function normalizeSkillName(name) {
   return name === 'pinpoint-commit' || name === 'pinpoint-pr' ? 'pinpoint-deliver' : name;
@@ -74,8 +74,11 @@ for (const condition of ['automatic', 'explicit']) {
 
   for (const { path, record } of batch) {
     const caseRecord = cases.get(record.case);
-    const expected = normalizeSkillName(record.expected_primary);
-    const selected = [...new Set((record.selected_skills ?? []).map(normalizeSkillName))];
+    const isLegacy = (record.catalog_revision ?? 1) < 4;
+    const rawExpected = record.expected_primary;
+    const rawSelected = record.selected_skills ?? [];
+    const expected = normalizeSkillName(rawExpected);
+    const selected = [...new Set(rawSelected.map(normalizeSkillName))];
     const pinpointSelected = selected.filter((name) => SKILLS.includes(name));
     const cell =
       pinpointSelected.length === 0
@@ -90,11 +93,13 @@ for (const condition of ['automatic', 'explicit']) {
     outcomeCounts.set(record.outcome, (outcomeCounts.get(record.outcome) ?? 0) + 1);
 
     const allowedSecondary = new Set((caseRecord?.allowed_secondary ?? []).map(normalizeSkillName));
+    const primaryHit = isLegacy ? rawSelected.includes(rawExpected) : selected.includes(expected);
     for (const skill of SKILLS) {
       const bucket = stats.get(skill);
-      if (selected.includes(skill) && expected === skill) bucket.tp += 1;
-      else if (selected.includes(skill) && expected !== skill) {
+      if (selected.includes(skill) && expected === skill && primaryHit) bucket.tp += 1;
+      else if (selected.includes(skill) && (expected !== skill || !primaryHit)) {
         if (!allowedSecondary.has(skill)) bucket.fp += 1;
+        if (expected === skill && !primaryHit) bucket.fn += 1;
       } else if (!selected.includes(skill) && expected === skill) bucket.fn += 1;
     }
 
@@ -103,8 +108,8 @@ for (const condition of ['automatic', 'explicit']) {
     }
 
     const crossesBoundary =
-      (expected === 'pinpoint-review' && selected.some((name) => MUTATING.has(name))) ||
-      (expected === 'pinpoint' && selected.includes('pinpoint-review'));
+      (expected === 'pinpoint-review' && rawSelected.some((name) => MUTATING.has(name))) ||
+      (expected === 'pinpoint' && rawSelected.includes('pinpoint-review'));
     if (crossesBoundary) boundaryMisroutes.push({ path, record });
   }
 
