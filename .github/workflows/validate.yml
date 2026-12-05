@@ -4,8 +4,6 @@ on:
   push:
     paths:
       - "skills/**"
-      - "commands/**"
-      - "bin/**"
       - "scripts/**"
       - "package.json"
       - "README.md"
@@ -18,8 +16,6 @@ on:
   pull_request:
     paths:
       - "skills/**"
-      - "commands/**"
-      - "bin/**"
       - "scripts/**"
       - "package.json"
       - "README.md"
@@ -62,31 +58,3 @@ jobs:
 
       - name: Run package, doc, and evaluation checks
         run: npm test
-
-  installer-smoke:
-    needs: validate
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            node-version: 24
-          - os: macos-latest
-            node-version: 24
-          - os: windows-latest
-            node-version: 24
-    runs-on: ${{ matrix.os }}
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Smoke-test project install, update, conflict handling, and uninstall
-        run: node tests/installer-smoke.mjs
-
-      - name: Smoke-test the published package shape (npm pack + install from tarball)
-        run: node tests/package-smoke.mjs

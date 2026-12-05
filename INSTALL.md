@@ -54,21 +54,6 @@ Remove all four Pinpoint Skills globally (omit `-g` for project scope):
 npx skills remove pinpoint pinpoint-review pinpoint-deliver pinpoint-help -g
 ```
 
-## Optional: OpenCode Slash Commands
-
-If you use OpenCode and also want its `/` menu populated with standalone command files (`commands/*.md`), run the suite installer (requires Node.js 22.20 or newer):
-
-```bash
-npx -y github:ChuwuYo/pinpoint --agent opencode
-```
-
-Options:
-- Add `--project` for project-only scope.
-- Add `--uninstall` to remove Pinpoint Skills and managed command files carrying Pinpoint's ownership marker.
-- Pass `--version` to print the suite release version.
-
-The suite installer refuses to overwrite or delete any existing Skill or command file that does not carry Pinpoint's ownership marker.
-
 ## Installation Boundaries
 
 - Installation does not authorize repository edits, commits, pushes, PR creation, or deployment.

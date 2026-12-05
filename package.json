@@ -4,15 +4,10 @@
   "description": "Evidence-driven Agent Skills for narrow software fixes, optimizations, and reviewable delivery",
   "license": "MIT",
   "type": "module",
-  "bin": {
-    "pinpoint-install": "bin/pinpoint-install.mjs"
-  },
   "scripts": {
-    "check": "node bin/pinpoint-install.mjs --check",
+    "check": "node scripts/skill-validate.mjs",
     "validate:evals": "node scripts/eval-validate.mjs",
     "test:eval-tools": "node tests/eval-tools.mjs",
-    "test:installer": "node tests/installer-smoke.mjs",
-    "test:package": "node tests/package-smoke.mjs",
     "test:scripts": "node tests/skill-scripts.mjs",
     "test": "npm run check && npm run validate:evals && npm run test:eval-tools && npm run test:scripts"
   },
@@ -20,8 +15,6 @@
     "node": ">=22.20.0"
   },
   "files": [
-    "bin/",
-    "commands/",
     "skills/",
     "INSTALL.md",
     "LICENSE",

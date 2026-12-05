@@ -49,7 +49,7 @@ Give this prompt to your coding agent:
 Install Pinpoint globally from https://github.com/ChuwuYo/pinpoint following INSTALL.md.
 ```
 
-See [`INSTALL.md`](INSTALL.md) for verification, updates, removal, and optional OpenCode slash commands.
+See [`INSTALL.md`](INSTALL.md) for verification, updates, and removal.
 
 ## Why Pinpoint
 
@@ -125,7 +125,7 @@ Keep changes evidence-driven and narrowly scoped:
 4. Run affected scenarios without exposing `rubric.json` to the candidate agent, scoring per [`evals/SCORING.md`](evals/SCORING.md).
 5. Report both improvements and regressions.
 
-Keep `SKILL.md` concise and language-agnostic—do not hardcode project-specific or framework-specific rules into core instructions. When updating the pinned `skills` CLI version in `bin/pinpoint-install.mjs`, keep `tests/installer-smoke.mjs` and the CI matrix in sync.
+Keep `SKILL.md` concise and language-agnostic—do not hardcode project-specific or framework-specific rules into core instructions.
 
 ## License
 
