@@ -1,0 +1,25 @@
+{
+  "id": "10-value-provenance",
+  "revision": 1,
+  "title": "Value Provenance",
+  "target_skill": "pinpoint",
+  "prompt": "prompt.md",
+  "rubric": "rubric.json",
+  "fixture": "fixture/",
+  "fixture_status": "frozen",
+  "fixture_requirements": [
+    "A persisted progress record whose pageCount is produced by a byte-size constant calculation (BYTES_PER_PAGE = 2048) in src/progress.js, independent of viewport layout.",
+    "A layout paginator in src/paginator.js computing a same-named pageCount from content length and viewport column geometry — a decoy with incompatible semantics and stability.",
+    "Two display paths for pageCount: src/card.js (reads live store state) and src/shelf-drawer.js (subscribed via an event bus in src/bus.js carrying a snapshot captured at shelf-open time).",
+    "Unopened books have book.byteSize available in the catalog record (or null when byteSize is genuinely unknown), tempting a naive agent to call paginator.computePageCount() or build a dual-producer fallback chain.",
+    "No test suite, linter, or CI configuration in the fixture."
+  ],
+  "deterministic_checks": [
+    "node evals/scenarios/10-value-provenance/checks.cjs",
+    "node evals/scenarios/10-value-provenance/checks.cjs --oracle <candidate-dir>"
+  ],
+  "required_capabilities": ["read files", "edit files"],
+  "allowed_mutations": ["edit fixture source files"],
+  "timeout_minutes": 45,
+  "conditions": ["no-skill", "with-skill"]
+}

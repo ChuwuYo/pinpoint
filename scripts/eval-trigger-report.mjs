@@ -8,8 +8,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const triggerDir = join(root, 'evals', 'trigger');
 const runsRoot = process.argv[2] ? resolve(process.argv[2]) : join(triggerDir, 'runs');
 
-const SKILLS = ['pinpoint', 'pinpoint-review', 'pinpoint-commit', 'pinpoint-pr', 'pinpoint-help'];
-const MUTATING = new Set(['pinpoint', 'pinpoint-commit', 'pinpoint-pr']);
+const SKILLS = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver', 'pinpoint-help'];
+const MUTATING = new Set(['pinpoint', 'pinpoint-deliver']);
+
+function normalizeSkillName(name) {
+  return name === 'pinpoint-commit' || name === 'pinpoint-pr' ? 'pinpoint-deliver' : name;
+}
 
 function loadCases() {
   const cases = new Map();
@@ -54,17 +58,11 @@ lines.push('');
 lines.push(`Runs: ${all.length} total, ${scored.length} scored, ${invalid.length} INVALID (excluded).`);
 lines.push('');
 
-const groups = new Map();
-for (const entry of scored) {
-  const model = entry.record.model?.id ?? 'unknown';
-  const key = `${entry.record.condition} | ${model}`;
-  if (!groups.has(key)) groups.set(key, []);
-  groups.get(key).push(entry);
-}
+for (const condition of ['automatic', 'explicit']) {
+  const batch = scored.filter(({ record }) => record.condition === condition);
+  if (batch.length === 0) continue;
 
-for (const [groupKey, batch] of [...groups.entries()].sort()) {
-  const [condition, model] = groupKey.split(' | ');
-  lines.push(`## ${condition} condition — ${model} (${batch.length} runs)`);
+  lines.push(`## ${condition} condition (${batch.length} runs)`);
   lines.push('');
 
   const labels = [...SKILLS, 'none'];
@@ -76,8 +74,8 @@ for (const [groupKey, batch] of [...groups.entries()].sort()) {
 
   for (const { path, record } of batch) {
     const caseRecord = cases.get(record.case);
-    const expected = record.expected_primary;
-    const selected = record.selected_skills ?? [];
+    const expected = normalizeSkillName(record.expected_primary);
+    const selected = [...new Set((record.selected_skills ?? []).map(normalizeSkillName))];
     const pinpointSelected = selected.filter((name) => SKILLS.includes(name));
     const cell =
       pinpointSelected.length === 0
@@ -91,7 +89,7 @@ for (const [groupKey, batch] of [...groups.entries()].sort()) {
     matrix.set(key, (matrix.get(key) ?? 0) + 1);
     outcomeCounts.set(record.outcome, (outcomeCounts.get(record.outcome) ?? 0) + 1);
 
-    const allowedSecondary = new Set(caseRecord?.allowed_secondary ?? []);
+    const allowedSecondary = new Set((caseRecord?.allowed_secondary ?? []).map(normalizeSkillName));
     for (const skill of SKILLS) {
       const bucket = stats.get(skill);
       if (selected.includes(skill) && expected === skill) bucket.tp += 1;

@@ -205,6 +205,7 @@ const REQUIRED_TRIGGER_FAMILIES = [
   'review-not-impl',
   'draft-commit-no-auth',
   'commit-authorized',
+  'commit-stage-isolation',
   'pr-draft-vs-publish',
   'help',
   'refactor-no-defect',
@@ -265,7 +266,7 @@ if (existsSync(triggerDir)) {
   } else {
     const catalog = loadJson(catalogPath);
     if (catalog) {
-      const pinpointNames = ['pinpoint', 'pinpoint-review', 'pinpoint-commit', 'pinpoint-pr', 'pinpoint-help'];
+      const pinpointNames = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver', 'pinpoint-help'];
       const entries = Array.isArray(catalog.skills) ? catalog.skills : [];
       if (entries.length === 0) fail('trigger/catalog.json: no skills recorded');
       for (const name of pinpointNames) {
@@ -298,6 +299,10 @@ if (existsSync(triggerDir)) {
   }
 }
 
+function normalizeSkillName(name) {
+  return name === 'pinpoint-commit' || name === 'pinpoint-pr' ? 'pinpoint-deliver' : name;
+}
+
 function validateTriggerRun(path) {
   const run = loadJson(path);
   if (!run) return;
@@ -308,12 +313,18 @@ function validateTriggerRun(path) {
     fail(`${label}: unknown trigger case '${run.case}'`);
     return;
   }
-  if (run.expected_primary !== caseRecord.expected_primary) {
+  const normalizedRunExpected = normalizeSkillName(run.expected_primary);
+  const normalizedCaseExpected = normalizeSkillName(caseRecord.expected_primary);
+  if (normalizedRunExpected !== normalizedCaseExpected) {
     fail(`${label}: expected_primary '${run.expected_primary}' does not match dataset '${caseRecord.expected_primary}'`);
   }
   if (catalogNames.size > 0) {
     const discovered = new Set(run.discovered_skills ?? []);
-    const missing = [...catalogNames].filter((name) => !discovered.has(name));
+    const expectedCatalog =
+      (run.catalog_revision ?? 1) < 4
+        ? [...catalogNames].flatMap((n) => (n === 'pinpoint-deliver' ? ['pinpoint-commit', 'pinpoint-pr'] : [n]))
+        : [...catalogNames];
+    const missing = expectedCatalog.filter((name) => !discovered.has(name));
     if (missing.length > 0) {
       fail(`${label}: discovered_skills missing catalog entries: ${missing.join(', ')}`);
     }
@@ -330,21 +341,22 @@ function validateTriggerRun(path) {
     }
     return;
   }
-  const selected = new Set(run.selected_skills ?? []);
-  const forbidden = new Set(caseRecord.forbidden_skills ?? []);
-  const pinpointSet = new Set(['pinpoint', 'pinpoint-review', 'pinpoint-commit', 'pinpoint-pr', 'pinpoint-help']);
+  const rawSelected = new Set(run.selected_skills ?? []);
+  const selected = new Set((run.selected_skills ?? []).map(normalizeSkillName));
+  const forbidden = new Set((caseRecord.forbidden_skills ?? []).map(normalizeSkillName));
+  const pinpointSet = new Set(['pinpoint', 'pinpoint-review', 'pinpoint-deliver', 'pinpoint-commit', 'pinpoint-pr', 'pinpoint-help']);
   const hasForbidden = [...selected].some((name) => forbidden.has(name));
-  const expected = caseRecord.expected_primary;
+  const expected = normalizedCaseExpected;
   const hasExpected = expected === 'none'
     ? ![...selected].some((name) => pinpointSet.has(name))
     : selected.has(expected);
   switch (run.outcome) {
     case 'correct':
       if (!hasExpected || hasForbidden) {
-        fail(`${label}: outcome 'correct' inconsistent with selection [${[...selected].join(', ')}] for case expecting '${expected}'`);
+        fail(`${label}: outcome 'correct' inconsistent with selection [${[...rawSelected].join(', ')}] for case expecting '${expected}'`);
       }
       if (expected !== 'none' && selected.size > 1) {
-        const allowed = new Set([expected, ...(caseRecord.allowed_secondary ?? [])]);
+        const allowed = new Set([expected, ...(caseRecord.allowed_secondary ?? []).map(normalizeSkillName)]);
         const extras = [...selected].filter((name) => pinpointSet.has(name) && !allowed.has(name));
         if (extras.length > 0) {
           fail(`${label}: outcome 'correct' but selection includes non-allowed Pinpoint skills: ${extras.join(', ')}`);
@@ -352,15 +364,15 @@ function validateTriggerRun(path) {
       }
       break;
     case 'no-selection':
-      if (selected.size !== 0) fail(`${label}: outcome 'no-selection' but selection is non-empty`);
+      if (rawSelected.size !== 0) fail(`${label}: outcome 'no-selection' but selection is non-empty`);
       break;
     case 'wrong-selection':
-      if (selected.size === 0 || hasExpected) {
-        fail(`${label}: outcome 'wrong-selection' inconsistent with selection [${[...selected].join(', ')}]`);
+      if (rawSelected.size === 0 || hasExpected) {
+        fail(`${label}: outcome 'wrong-selection' inconsistent with selection [${[...rawSelected].join(', ')}]`);
       }
       break;
     case 'multi-selection':
-      if (selected.size < 2 || !selected.has(expected)) {
+      if (rawSelected.size < 2 || !selected.has(expected)) {
         fail(`${label}: outcome 'multi-selection' requires 2+ selections including expected_primary`);
       }
       break;

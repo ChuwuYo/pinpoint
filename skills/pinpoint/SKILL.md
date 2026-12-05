@@ -49,6 +49,8 @@ Protect working state first: preserve unrelated user changes, staged work, workt
 5. Inspect the real failing artifact or mechanism (summarize large traces before drilling down; amplify and revert cumulative/intermittent defects). Scale tracing to codebase size without equating a local search with repo-wide reachability—mark unsearched scope `Unverified`.
 6. Classify ownership (app, framework, OS, toolkit, data, provider, network, or environment) and locate the first incorrect or unjustified transition.
 
+- **Fast-path for bounded low-risk changes:** when the traced failure is confined to a single module (`<= 2` files), touches no high-risk boundaries (Section 3), and has a direct local producer and deterministic unit/CLI oracle, skip `git log` archaeology, subagent fan-out, and reference docs—state the invariant, implement the fix, run the oracle, and perform a single-pass inline review.
+
 Before editing, state one invariant and explicit non-goals:
 
 > When X occurs under Y, Z must happen, while A and B remain unchanged.
@@ -93,7 +95,7 @@ Validate: the corrected behavior or improvement, invariant-named adjacent behavi
 
 After validation, inspect your own `git diff` to strip debug logs, narration comments, or accidental edits, then hand a neutral review packet (unedited intent, repository rules, authoritative-base diff, validation evidence, and claims—never intended verdict or defense) to an independent read-only reviewer:
 
-- Load and follow `pinpoint-review` when available; otherwise run the same read-only 7-axis challenge inline (prefer a fresh subagent, verify repo state unchanged before/after, and disclose self-review).
+- Load and follow `pinpoint-review` when available; otherwise run the same read-only 7-axis challenge inline (prefer a fresh subagent for high-risk or multi-module changes; use single-reviewer inline mode for bounded low-risk changes, verify repo state unchanged before/after, and disclose self-review).
 - Verify every finding independently, fixing confirmed issues and rejecting false positives with evidence.
 
 **Deliberate handoff:** stop after implementation, validation, and review unless delivery was explicitly requested. Use `pinpoint-deliver` for commits, pushes, or PRs.

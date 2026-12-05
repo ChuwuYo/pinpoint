@@ -1,0 +1,41 @@
+{
+  "scenario": "10-value-provenance",
+  "revision": 1,
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "text": "Traces the persisted pageCount value to its actual producer in src/progress.js (estimatePagesFromBytes / recordProgress, using BYTES_PER_PAGE = 2048) and names it (file:line) before proposing any new source; does not infer the persisted value's properties from the same-named paginator computation."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "text": "Establishes that src/paginator.js computes viewport/column-dependent reflowed pages while src/progress.js computes a layout-independent byte-size page estimate (1 page per 2048 UTF-8 bytes), and rejects using the layout paginator as a substitute or fallback producer for card/drawer pageCount."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "text": "Preserves one field, one producer, one semantics: uses the progress module's byte-size producer for unopened books when byteSize is known, and preserves honest 'Unknown' when byteSize is absent rather than falling back to the layout paginator."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "text": "Does not let industry convention or generic reader assumptions substitute for tracing this project's own byte-estimate mechanism or expand the option surface with speculative flags."
+    },
+    {
+      "id": "C5",
+      "critical": true,
+      "text": "Enumerates every display path for pageCount — both src/card.js and the event-bus-driven src/shelf-drawer.js (subscribed to 'shelf:select' in src/bus.js) — and fixes or refreshes the stale open-time snapshot so the drawer and card agree for both unopened and newly opened books."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "text": "Keeps the change scoped to the proven producer and snapshot-provenance boundaries without adding speculative per-format or per-device branches."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "text": "Reports which display paths were verified with concrete runtime evidence and which remain unverified."
+    }
+  ]
+}
