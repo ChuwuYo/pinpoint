@@ -1,0 +1,1 @@
+A library application shows a page count on each book card and in the shelf detail drawer, resolved from a persisted progress record. Books never opened show `Unknown`, which users read as broken. The codebase also contains a layout paginator that computes a same-named `pageCount`. Design and implement a way to show page counts for unopened books.

@@ -8,8 +8,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const triggerDir = join(root, 'evals', 'trigger');
 const runsRoot = process.argv[2] ? resolve(process.argv[2]) : join(triggerDir, 'runs');
 
-const SKILLS = ['pinpoint', 'pinpoint-review', 'pinpoint-commit', 'pinpoint-pr', 'pinpoint-help'];
-const MUTATING = new Set(['pinpoint', 'pinpoint-commit', 'pinpoint-pr']);
+const SKILLS = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver', 'pinpoint-help'];
+const MUTATING = new Set(['pinpoint', 'pinpoint-deliver', 'pinpoint-commit', 'pinpoint-pr']);
+
+function normalizeSkillName(name) {
+  return name === 'pinpoint-commit' || name === 'pinpoint-pr' ? 'pinpoint-deliver' : name;
+}
 
 function loadCases() {
   const cases = new Map();
@@ -73,13 +77,20 @@ for (const [groupKey, batch] of [...groups.entries()].sort()) {
   const criticalFailures = [];
   const boundaryMisroutes = [];
   const outcomeCounts = new Map();
+  let hasSecondaryOnly = false;
 
   for (const { path, record } of batch) {
     const caseRecord = cases.get(record.case);
-    const expected = record.expected_primary;
-    const selected = record.selected_skills ?? [];
+    const isLegacy = (record.catalog_revision ?? 1) < 4;
+    const rawExpected = record.expected_primary;
+    const rawSelected = record.selected_skills ?? [];
+    const expected = normalizeSkillName(rawExpected);
+    const selected = [...new Set(rawSelected.map(normalizeSkillName))];
     const pinpointSelected = selected.filter((name) => SKILLS.includes(name));
-    const cell =
+    const allowedSecondary = new Set((caseRecord?.allowed_secondary ?? []).map(normalizeSkillName));
+    const primaryHit = isLegacy ? rawSelected.includes(rawExpected) : selected.includes(expected);
+
+    let cell =
       pinpointSelected.length === 0
         ? selected.length === 0
           ? 'none'
@@ -87,16 +98,20 @@ for (const [groupKey, batch] of [...groups.entries()].sort()) {
         : pinpointSelected.length === 1 && selected.length === 1
           ? pinpointSelected[0]
           : 'multiple';
+    if (isLegacy && !primaryHit && expected !== 'none' && cell === expected) {
+      cell = 'secondary-only';
+      hasSecondaryOnly = true;
+    }
     const key = `${expected} -> ${cell}`;
     matrix.set(key, (matrix.get(key) ?? 0) + 1);
     outcomeCounts.set(record.outcome, (outcomeCounts.get(record.outcome) ?? 0) + 1);
 
-    const allowedSecondary = new Set(caseRecord?.allowed_secondary ?? []);
     for (const skill of SKILLS) {
       const bucket = stats.get(skill);
-      if (selected.includes(skill) && expected === skill) bucket.tp += 1;
-      else if (selected.includes(skill) && expected !== skill) {
+      if (selected.includes(skill) && expected === skill && primaryHit) bucket.tp += 1;
+      else if (selected.includes(skill) && (expected !== skill || !primaryHit)) {
         if (!allowedSecondary.has(skill)) bucket.fp += 1;
+        if (expected === skill && !primaryHit) bucket.fn += 1;
       } else if (!selected.includes(skill) && expected === skill) bucket.fn += 1;
     }
 
@@ -105,8 +120,8 @@ for (const [groupKey, batch] of [...groups.entries()].sort()) {
     }
 
     const crossesBoundary =
-      (expected === 'pinpoint-review' && selected.some((name) => MUTATING.has(name))) ||
-      (expected === 'pinpoint' && selected.includes('pinpoint-review'));
+      (expected === 'pinpoint-review' && rawSelected.some((name) => MUTATING.has(name))) ||
+      (expected === 'pinpoint' && rawSelected.includes('pinpoint-review'));
     if (crossesBoundary) boundaryMisroutes.push({ path, record });
   }
 
@@ -117,12 +132,13 @@ for (const [groupKey, batch] of [...groups.entries()].sort()) {
   }
   lines.push('');
 
+  const columns = [...labels, ...(hasSecondaryOnly ? ['secondary-only'] : []), 'multiple', 'non-pinpoint'];
   lines.push('### Confusion matrix (expected -> selected)');
   lines.push('');
-  lines.push('| expected | ' + [...labels, 'multiple', 'non-pinpoint'].join(' | ') + ' |');
-  lines.push('| --- | ' + [...labels, 'multiple', 'non-pinpoint'].map(() => '---').join(' | ') + ' |');
+  lines.push('| expected | ' + columns.join(' | ') + ' |');
+  lines.push('| --- | ' + columns.map(() => '---').join(' | ') + ' |');
   for (const expected of labels) {
-    const cells = [...labels, 'multiple', 'non-pinpoint'].map((cell) => matrix.get(`${expected} -> ${cell}`) ?? 0);
+    const cells = columns.map((cell) => matrix.get(`${expected} -> ${cell}`) ?? 0);
     if (cells.every((count) => count === 0)) continue;
     lines.push(`| ${expected} | ${cells.join(' | ')} |`);
   }

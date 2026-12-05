@@ -4,7 +4,7 @@ description: Explain the Pinpoint Skill suite, its workflows, and their authoriz
 license: MIT
 metadata:
   author: ChuwuYo
-  version: "0.6.1"
+  version: "0.6.3"
   suite: pinpoint
 ---
 
@@ -61,7 +61,7 @@ Install the complete suite:
 npx skills add ChuwuYo/pinpoint --skill '*' -g
 ```
 
-Omit `-g` for project scope. (Optional: OpenCode users who also want `/` command files can run `npx -y github:ChuwuYo/pinpoint --agent opencode`.)
+Omit `-g` for project scope.
 
 After installation, verify discovery:
 

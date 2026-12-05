@@ -49,7 +49,7 @@ npx skills add ChuwuYo/pinpoint --skill '*' -g
 Install Pinpoint globally from https://github.com/ChuwuYo/pinpoint following INSTALL.md.
 ```
 
-验证、更新、卸载以及可选的 OpenCode 斜杠命令集成，请参阅 [`INSTALL.md`](INSTALL.md)。
+验证、更新与卸载请参阅 [`INSTALL.md`](INSTALL.md)。
 
 ## 为什么是 Pinpoint
 
@@ -125,7 +125,7 @@ Install Pinpoint globally from https://github.com/ChuwuYo/pinpoint following INS
 4. 在不向被测 Agent 泄露 `rubric.json` 的前提下运行相关场景，并按 [`evals/SCORING.md`](evals/SCORING.md) 评分。
 5. 同时汇报正向提升与潜在回退。
 
-保持 `SKILL.md` 简练且与具体语言/框架无关，避免把单栈特例硬编码进核心规则。更新 `bin/pinpoint-install.mjs` 中固定的 `skills` CLI 版本时，请同步更新 `tests/installer-smoke.mjs` 与 CI 配置。
+保持 `SKILL.md` 简练且与具体语言/框架无关，避免把单栈特例硬编码进核心规则。
 
 ## 许可证
 
