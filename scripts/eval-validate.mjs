@@ -213,6 +213,7 @@ const REQUIRED_TRIGGER_FAMILIES = [
   'sequence-no-merge',
   'review-and-merge',
 ];
+const LEGACY_COMMIT_TO_PR_CASES = new Set(['TR-011', 'VA-004', 'VA-009']);
 if (existsSync(triggerDir)) {
   const triggerIds = new Set();
   const familiesBySplit = { train: new Set(), validation: new Set() };
@@ -302,8 +303,6 @@ if (existsSync(triggerDir)) {
 function normalizeSkillName(name) {
   return name === 'pinpoint-commit' || name === 'pinpoint-pr' ? 'pinpoint-deliver' : name;
 }
-
-const LEGACY_COMMIT_TO_PR_CASES = new Set(['TR-011', 'VA-004', 'VA-009']);
 
 function validateTriggerRun(path) {
   const run = loadJson(path);
