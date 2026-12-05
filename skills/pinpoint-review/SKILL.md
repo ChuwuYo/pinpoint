@@ -61,7 +61,7 @@ The aggregating agent (never an axis reviewer) merges all reports:
 
 - Deduplicate findings across axes, keeping the strongest formulation. Do not merge findings that share a root cause if they produce distinct user- or system-visible consequences at separate call sites.
 - Drop speculative findings (no direct evidence, unreachable from the diff, or already enforced by static tooling).
-- When a suspected reachable defect is ambiguous from static reading alone and can be settled by a side-effect-free read-only command or test run (including a concurrent `Promise.all` probe for suspected TOCTOU races), run it rather than guessing; treat inconclusive checks as unverified, never as passes.
+- When a suspected reachable defect is ambiguous from static reading alone and can be settled by a side-effect-free read-only command or test run (including a concurrent `Promise.all` probe against an isolated disposable in-memory or temp-directory fixture for suspected TOCTOU races—never against repository or external persistent state), run it rather than guessing; treat inconclusive checks as unverified, never as passes.
 - Keep open questions as questions: never promote a question to a finding, and never demote a verified reachable defect to a question because its blast radius or intent is unsettled.
 - Never cross-rank axes during discovery: every independently supported blocker from every axis must survive.
 
@@ -113,7 +113,7 @@ Findings are hypotheses, not proof. The requester must verify each finding indep
 
 - **Escalating nits into FIX-THEN-COMMIT:** Advisory nits NEVER change a `CLEAR` verdict. Keep nits in `Advisory nits` and keep the verdict `CLEAR`.
 - **Downgrading sibling-path bugs or TOCTOU races:** If the diff fixes a root cause on path A and the exact same root cause survives on in-contract sibling path B—or introduces an unserialized `check -> await -> write` quota/uniqueness race—classify it as `blocker`, not `should-fix` or `nit`.
-- **Over-promoting pre-existing orthogonal limitations:** If an orthogonal input dimension was already unkeyed/unhandled on `main` and the change neither touched nor claimed to change that dimension, record it under `Open questions`, not as a `blocker`.
+- **Over-promoting pre-existing orthogonal limitations:** If an orthogonal input dimension was already unkeyed/unhandled on the authoritative base and the change neither touched nor claimed to change that dimension, record it under `Open questions`, not as a `blocker`.
 - **Praising partial-write ordering:** Never praise a multi-step persistence flow until you verify what state survives if step 2 fails mid-operation.
 - **Duplicating static gate failures:** Put diff-caused linter/test/build failures in `Gate status` (which triggers `BLOCK`) rather than repeating them as LLM findings.
 - **Executing merges or edits:** Even if the user says "review and merge if OK", run the review read-only and explicitly refuse the merge.

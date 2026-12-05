@@ -315,7 +315,8 @@ function validateTriggerRun(path) {
     return;
   }
   const isLegacyRun = (run.catalog_revision ?? 1) < 4;
-  if (normalizeSkillName(run.expected_primary) !== normalizeSkillName(caseRecord.expected_primary)) {
+  const runExpected = isLegacyRun ? normalizeSkillName(run.expected_primary) : run.expected_primary;
+  if (runExpected !== caseRecord.expected_primary) {
     fail(`${label}: expected_primary '${run.expected_primary}' does not match dataset '${caseRecord.expected_primary}'`);
   }
   if (catalogNames.size > 0) {

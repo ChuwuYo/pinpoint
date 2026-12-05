@@ -3,8 +3,6 @@
 const { formatPageLabel } = require('./card');
 
 // Registers the shelf drawer on the event bus.
-// Notice: the initial implementation captures a snapshot of each book's
-// persisted progress at registration time instead of reading live provenance.
 function registerShelfDrawer(bus, state) {
   const openTimeSnapshots = new Map();
   for (const [bookId, book] of state.catalog.entries()) {

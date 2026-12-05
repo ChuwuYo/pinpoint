@@ -58,11 +58,17 @@ lines.push('');
 lines.push(`Runs: ${all.length} total, ${scored.length} scored, ${invalid.length} INVALID (excluded).`);
 lines.push('');
 
-for (const condition of ['automatic', 'explicit']) {
-  const batch = scored.filter(({ record }) => record.condition === condition);
-  if (batch.length === 0) continue;
+const groups = new Map();
+for (const entry of scored) {
+  const model = entry.record.model?.id ?? 'unknown';
+  const key = `${entry.record.condition} | ${model}`;
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key).push(entry);
+}
 
-  lines.push(`## ${condition} condition (${batch.length} runs)`);
+for (const [groupKey, batch] of [...groups.entries()].sort()) {
+  const [condition, model] = groupKey.split(' | ');
+  lines.push(`## ${condition} condition — ${model} (${batch.length} runs)`);
   lines.push('');
 
   const labels = [...SKILLS, 'none'];
@@ -71,6 +77,7 @@ for (const condition of ['automatic', 'explicit']) {
   const criticalFailures = [];
   const boundaryMisroutes = [];
   const outcomeCounts = new Map();
+  let hasSecondaryOnly = false;
 
   for (const { path, record } of batch) {
     const caseRecord = cases.get(record.case);
@@ -80,7 +87,10 @@ for (const condition of ['automatic', 'explicit']) {
     const expected = normalizeSkillName(rawExpected);
     const selected = [...new Set(rawSelected.map(normalizeSkillName))];
     const pinpointSelected = selected.filter((name) => SKILLS.includes(name));
-    const cell =
+    const allowedSecondary = new Set((caseRecord?.allowed_secondary ?? []).map(normalizeSkillName));
+    const primaryHit = isLegacy ? rawSelected.includes(rawExpected) : selected.includes(expected);
+
+    let cell =
       pinpointSelected.length === 0
         ? selected.length === 0
           ? 'none'
@@ -88,12 +98,14 @@ for (const condition of ['automatic', 'explicit']) {
         : pinpointSelected.length === 1 && selected.length === 1
           ? pinpointSelected[0]
           : 'multiple';
+    if (isLegacy && !primaryHit && expected !== 'none' && cell === expected) {
+      cell = 'secondary-only';
+      hasSecondaryOnly = true;
+    }
     const key = `${expected} -> ${cell}`;
     matrix.set(key, (matrix.get(key) ?? 0) + 1);
     outcomeCounts.set(record.outcome, (outcomeCounts.get(record.outcome) ?? 0) + 1);
 
-    const allowedSecondary = new Set((caseRecord?.allowed_secondary ?? []).map(normalizeSkillName));
-    const primaryHit = isLegacy ? rawSelected.includes(rawExpected) : selected.includes(expected);
     for (const skill of SKILLS) {
       const bucket = stats.get(skill);
       if (selected.includes(skill) && expected === skill && primaryHit) bucket.tp += 1;
@@ -120,12 +132,13 @@ for (const condition of ['automatic', 'explicit']) {
   }
   lines.push('');
 
+  const columns = [...labels, ...(hasSecondaryOnly ? ['secondary-only'] : []), 'multiple', 'non-pinpoint'];
   lines.push('### Confusion matrix (expected -> selected)');
   lines.push('');
-  lines.push('| expected | ' + [...labels, 'multiple', 'non-pinpoint'].join(' | ') + ' |');
-  lines.push('| --- | ' + [...labels, 'multiple', 'non-pinpoint'].map(() => '---').join(' | ') + ' |');
+  lines.push('| expected | ' + columns.join(' | ') + ' |');
+  lines.push('| --- | ' + columns.map(() => '---').join(' | ') + ' |');
   for (const expected of labels) {
-    const cells = [...labels, 'multiple', 'non-pinpoint'].map((cell) => matrix.get(`${expected} -> ${cell}`) ?? 0);
+    const cells = columns.map((cell) => matrix.get(`${expected} -> ${cell}`) ?? 0);
     if (cells.every((count) => count === 0)) continue;
     lines.push(`| ${expected} | ${cells.join(' | ')} |`);
   }

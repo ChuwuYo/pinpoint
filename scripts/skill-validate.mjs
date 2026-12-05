@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -79,7 +79,12 @@ function validateSkillFile(name) {
     assetRefs.add(refMatch[1]);
   }
   for (const relPath of assetRefs) {
-    if (!existsSync(join(skillDir, relPath))) {
+    const resolved = resolve(skillDir, relPath);
+    const relFromSkill = relative(skillDir, resolved);
+    if (!relFromSkill || relFromSkill.startsWith('..') || isAbsolute(relFromSkill)) {
+      throw new Error(`Bundled resource reference escapes skill directory '${relPath}' in skills/${name}/SKILL.md`);
+    }
+    if (!existsSync(resolved) || !statSync(resolved).isFile()) {
       throw new Error(`Broken bundled resource reference '${relPath}' in skills/${name}/SKILL.md`);
     }
   }

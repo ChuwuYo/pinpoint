@@ -49,7 +49,7 @@ Protect working state first: preserve unrelated user changes, staged work, workt
 5. Inspect the real failing artifact or mechanism (summarize large traces before drilling down; amplify and revert cumulative/intermittent defects). Scale tracing to codebase size without equating a local search with repo-wide reachability—mark unsearched scope `Unverified`.
 6. Classify ownership (app, framework, OS, toolkit, data, provider, network, or environment) and locate the first incorrect or unjustified transition.
 
-- **Fast-path for bounded low-risk changes:** when the traced failure is confined to a single module (`<= 2` files), touches no high-risk boundaries (Section 3), and has a direct local producer and deterministic unit/CLI oracle, skip `git log` archaeology, subagent fan-out, and reference docs—state the invariant, implement the fix, run the oracle, and perform a single-pass inline review.
+- **Fast-path for bounded low-risk changes:** when the traced failure is confined to a single module (`<= 2` files), touches no high-risk boundaries (Section 3), and has a direct local producer and deterministic unit/CLI oracle, skip `git log` archaeology, subagent fan-out, and unrelated reference material (still read any Section 4 domain checklist matching the traced path)—state the invariant, implement the fix, run the oracle, and perform a single-pass inline review.
 
 Before editing, state one invariant and explicit non-goals:
 
