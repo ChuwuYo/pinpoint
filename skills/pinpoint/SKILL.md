@@ -96,7 +96,7 @@ Validate: the corrected behavior or improvement, invariant-named adjacent behavi
 After validation, inspect your own `git diff` to strip debug logs, narration comments, or accidental edits, then hand a neutral review packet (unedited intent, repository rules, authoritative-base diff, validation evidence, and claims—never intended verdict or defense) to an independent read-only reviewer:
 
 - Load and follow `pinpoint-review` when available; otherwise run the same read-only 7-axis challenge inline (prefer a fresh subagent for high-risk or multi-module changes; use single-reviewer inline mode for bounded low-risk changes, verify repo state unchanged before/after, and disclose self-review).
-- Verify every finding independently, fixing confirmed issues and rejecting false positives with evidence.
+- Verify every finding independently, fixing confirmed issues and rejecting false positives with evidence. Cap automated fix-and-re-review cycles (default 3); if the same `blocker` or disputed finding persists, stop patching and escalate to the user with the conflicting evidence.
 
 **Deliberate handoff:** stop after implementation, validation, and review unless delivery was explicitly requested. Use `pinpoint-deliver` for commits, pushes, or PRs.
 

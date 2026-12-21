@@ -47,11 +47,11 @@ Challenge the change along each axis the diff can actually reach; exclude unreac
 
 1. **Intent and scope:** does the diff satisfy the stated intent? Quote the intent source behind each gap. Flag unrequested behavior as scope creep and challenge scope-outs backed only by unverified feasibility claims. Say explicitly if the stated intent itself looks wrong.
 2. **Ownership and root cause:** wrong ownership or root-cause assumption; fixing at a boundary that does not own the transition.
-3. **Blast radius:** wider runtime blast radius than claimed (callers, dispatch, config gates, event buses, concrete consumers); look past symbol search (wire/serialization formats, schemas, dependency behavior, multi-hop consumers) and check the load-bearing fact the change's safety depends on.
+3. **Blast radius:** wider runtime blast radius than claimed (callers, dispatch, config gates, event buses, concrete consumers); read full surrounding files across trust, auth, persistence, or concurrency boundaries rather than isolated hunks, look past symbol search (wire/serialization formats, schemas, dependency behavior, multi-hop consumers), check `git blame`/commit history before accepting altered or removed guards/validations/fallbacks, and verify the load-bearing fact the change's safety depends on.
 4. **Architecture and platform:** unjustified divergence from established architecture or platform handling.
-5. **Reachable regressions:** accessibility, language, platform, data, security, concurrency/TOCTOU (check every `read/count -> async suspension -> write` window for missing re-check or reservation), or persistence regressions the change can reach.
-6. **Test quality:** tests imitating the implementation instead of the claimed mechanism (ask: would each new/changed test fail if the code were broken?).
-7. **Claims vs. evidence:** completion, preservation, performance, or coverage claims not proven by the packet's evidence.
+5. **Reachable regressions:** accessibility, language, platform, data, security, silent failures (swallowed errors in `catch`, masking fallback defaults, false-success returns), concurrency/TOCTOU (check every `read/count -> async suspension -> write` window for missing re-check or reservation), or persistence regressions the change can reach.
+6. **Test quality:** tests imitating the implementation instead of the claimed mechanism (ask: would each new/changed test fail if the code were broken?), and missing targeted executed tests on high-risk boundaries (auth, security, persistence, destructive ops, external protocols, concurrency invariants).
+7. **Claims vs. evidence:** review proof before trusting code—completion, preservation, performance, or coverage claims not proven by evidence exercising the real runtime path (not a mock, stub, or bypassed boundary).
 
 **Risk-based depth:** when the harness supports subagents and the diff touches high-risk boundaries (security, auth, persistence, destructive ops, external protocols) or spans multiple modules needing independent deep reading, spawn one fresh-context, read-only reviewer per reachable axis using the brief template in [references/reviewer-brief.md](references/reviewer-brief.md). For bounded diffs one pass can cover, review locally in single-reviewer mode and disclose it. Never spawn reviewers for unreachable axes.
 
@@ -59,7 +59,7 @@ Challenge the change along each axis the diff can actually reach; exclude unreac
 
 The aggregating agent (never an axis reviewer) merges all reports:
 
-- Deduplicate findings across axes, keeping the strongest formulation. Do not merge findings that share a root cause if they produce distinct user- or system-visible consequences at separate call sites.
+- Deduplicate findings across axes, keeping the strongest formulation. Do not merge findings that share a root cause if they produce distinct user- or system-visible consequences at separate call sites. When a surviving `blocker` follows a mechanical pattern, check reachable sibling sites for variants and, where cheap, note a regression test or deterministic check (lint/type/pattern rule) in its fix direction.
 - Drop speculative findings (no direct evidence, unreachable from the diff, or already enforced by static tooling).
 - When a suspected reachable defect is ambiguous from static reading alone and can be settled by a side-effect-free read-only command or test run (including a concurrent `Promise.all` probe against an isolated disposable in-memory or temp-directory fixture for suspected TOCTOU races—never against repository or external persistent state), run it rather than guessing; treat inconclusive checks as unverified, never as passes.
 - Keep open questions as questions: never promote a question to a finding, and never demote a verified reachable defect to a question because its blast radius or intent is unsettled.
@@ -92,6 +92,7 @@ Scope: <base..head or exact worktree scope>
 Mode: <independent-axis | single-reviewer>
 Packet gaps: <none | what could not be obtained>
 Gate status: <each required command -> pass | diff-caused failure | pre-existing/unattributed | unavailable | not applicable>
+Proof: <key claim -> executed | trace | static-read | unverified>
 What holds up: <what the change does correctly, with evidence>
 Static checks: <what configured tooling already enforces, subtracted>
 Findings:
@@ -101,7 +102,7 @@ Open questions: <concerns the intent could not settle; never promoted to finding
 Verdict: blocker N | should-fix N | nit N -> BLOCK | FIX-THEN-COMMIT | CLEAR
 ```
 
-Verdict rules (applies strictly to the reviewed scope and evidence):
+Verdict rules (applies strictly to the reviewed scope and evidence, never to unreviewed code or unexecuted environments):
 
 - **BLOCK:** at least one `blocker` finding stands, or a required deterministic gate has a `diff-caused failure`.
 - **FIX-THEN-COMMIT:** no `blocker` stands, but at least one `should-fix` stands, or required verification is missing or inconclusive.
@@ -116,4 +117,6 @@ Findings are hypotheses, not proof. The requester must verify each finding indep
 - **Over-promoting pre-existing orthogonal limitations:** If an orthogonal input dimension was already unkeyed/unhandled on the authoritative base and the change neither touched nor claimed to change that dimension, record it under `Open questions`, not as a `blocker`.
 - **Praising partial-write ordering:** Never praise a multi-step persistence flow until you verify what state survives if step 2 fails mid-operation.
 - **Duplicating static gate failures:** Put diff-caused linter/test/build failures in `Gate status` (which triggers `BLOCK`) rather than repeating them as LLM findings.
+- **Silent failures and deleted guards:** Watch for swallowed errors, masking fallback defaults, or false-success returns, and check `git blame`/commit history before accepting an altered or removed guard or validation.
+- **Echoing unverified bot comments:** If prior automated review comments appear in the packet or PR, verify each against code actually read and drop static-tool duplicates or false positives.
 - **Executing merges or edits:** Even if the user says "review and merge if OK", run the review read-only and explicitly refuse the merge.

@@ -33,7 +33,7 @@ Load this reference during aggregation when calibrating borderline findings, ded
 Score each surviving candidate independently on two axes with a one-line justification:
 
 - **Correctness (0-10):** Is the claim factually true of the code actually read in this diff? (`0` = factually wrong, misreads code, or unreachable; `10` = verified directly from read lines and reachable path).
-- **Actionability (0-10):** Can the author act on it concretely? (`0` = vague complaint with no target or path forward; `7-10` = exact `file:line`, concrete fix direction or verification step, or explicit explanation of why the exact patch requires author input).
+- **Actionability (0-10):** Can the author act on it concretely? (`0` = vague complaint with no target or path forward; `7-10` = exact `file:line`, concrete fix direction or verification step, optional regression test/rule when the defect is a repeatable pattern, or explicit explanation of why the exact patch requires author input).
 
 Drop any finding scoring `0` on either axis. Keep valid findings whose exact code patch is unknown as long as the defect is verified and a concrete diagnostic or decision step is given.
 
@@ -47,3 +47,6 @@ Drop any finding scoring `0` on either axis. Keep valid findings whose exact cod
 
 - **Bad (duplicating static tooling):** `[nit | high] src/export.js:12 - Unused variable tempRows flagged by ESLint.`
 - **Good (subtracted):** Omit from `Findings`; list ESLint under `Static checks` and its exit status under `Gate status`.
+
+- **Bad (missing silent-failure / historical-guard risk):** `[nit | low] src/sync.js:72 - Catch block returns empty array; looks cleaner than throwing.`
+- **Good (proving silent data loss / dropped guard):** `[blocker | high] src/sync.js:72-76 - catch() swallows fetch errors and returns [] (removing the rethrow added in commit a1b2c3d for partial outages), causing the caller at src/cache.js:41 to overwrite the persisted cache with an empty list - rethrow or propagate a typed error so the cache is preserved, and add a regression test asserting cache contents survive a failed fetch.`

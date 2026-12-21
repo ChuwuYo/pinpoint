@@ -15,7 +15,7 @@ Packet:
 Your axis: <axis name and its challenge questions>
 
 Rules:
-1. Report only code you actually read. Cite the exact file:line and hunk; never infer from filenames or hunk headers.
+1. Report only code you actually read. Cite the exact file:line and hunk; never infer from filenames or hunk headers. For trust, auth, persistence, or concurrency boundaries, read the full enclosing function/file rather than isolated diff hunks.
 2. For each finding provide: file:line, what is wrong, why it matters, fix direction (or why the exact fix is unknown), and confidence (high, medium, low).
 3. Skip anything configured static checks already enforce.
 4. If a concern may be real but intent is unclear, return it as an open question, not a finding.
@@ -29,8 +29,8 @@ Rules:
 
 1. **Intent and scope:** Does every requirement in the stated intent have a corresponding verified implementation? Quote the intent source for each gap. Is any behavior added that was never requested? Are any scoped-out items backed only by unverified feasibility claims?
 2. **Ownership and root cause:** Does the fix live at the boundary that first transitions from correct to incorrect, or does it mask a symptom downstream or rewrite upstream authority?
-3. **Blast radius:** What load-bearing fact does this change's safety depend on, and what can break where symbol search stops (callers, dispatch paths, config gates, event buses, registries, wire/serialization formats, schemas, dependency behavior, shared/stacked state, or multi-hop consumers)?
+3. **Blast radius:** What load-bearing fact does this change's safety depend on? What can break where symbol search stops (callers, dispatch paths, config gates, event buses, registries, wire/serialization formats, schemas, dependency behavior, shared/stacked state, or multi-hop consumers)? If a guard, validation, or fallback is altered or removed, what does `git blame`/commit history say it protected?
 4. **Architecture and platform:** Does the diff diverge from established repository pipelines, adapters, or platform workarounds without evidence?
-5. **Reachable regressions:** What concrete regressions in accessibility, teardown/inverse lifecycle, language/i18n, data/persistence, concurrent/interleaved state transitions (inspect every `read/count -> await/I/O -> write` sequence for TOCTOU races that violate a quota, uniqueness, or state invariant), external protocols/security, UI geometry, or platform behavior can this diff actually trigger?
-6. **Test quality:** For each added or modified test, would it actually fail if the production bug were reintroduced, or does it merely imitate the patch shape?
-7. **Claims vs. evidence:** Which claims of completion, preservation, speedup, or platform/format coverage lack direct proof in the validation evidence?
+5. **Reachable regressions:** What concrete regressions in accessibility, teardown/inverse lifecycle, language/i18n, data/persistence, silent failures (swallowed errors, masking fallback defaults, false-success returns), concurrent/interleaved state transitions (inspect every `read/count -> await/I/O -> write` sequence for TOCTOU races that violate a quota, uniqueness, or state invariant), external protocols/security, UI geometry, or platform behavior can this diff actually trigger?
+6. **Test quality:** For each added or modified test, would it actually fail if the production bug were reintroduced, or does it merely imitate the patch shape? Are high-risk changed paths (auth, security, persistence, destructive ops, external protocols, concurrency invariants) missing targeted executed tests?
+7. **Claims vs. evidence:** Review proof before trusting the patch—for each completion, preservation, speedup, or platform/format coverage claim, does the validation evidence exercise the real runtime path (not a mock, stub, or bypassed boundary), and where does it sit (`executed`, `trace`, `static-read`, or `unverified`)?
