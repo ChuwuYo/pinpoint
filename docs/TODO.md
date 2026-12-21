@@ -81,8 +81,7 @@ the first pull request. Add each path only when its owning phase begins.
 │   ├── pinpoint.md
 │   ├── pinpoint-review.md
 │   ├── pinpoint-commit.md
-│   ├── pinpoint-pr.md
-│   └── pinpoint-help.md
+│   └── pinpoint-pr.md
 ├── skills/
 │   ├── pinpoint/
 │   │   └── SKILL.md
@@ -90,9 +89,7 @@ the first pull request. Add each path only when its owning phase begins.
 │   │   └── SKILL.md
 │   ├── pinpoint-commit/
 │   │   └── SKILL.md
-│   ├── pinpoint-pr/
-│   │   └── SKILL.md
-│   └── pinpoint-help/
+│   └── pinpoint-pr/
 │       └── SKILL.md
 ├── docs/
 │   ├── TODO.md
@@ -180,7 +177,6 @@ The suite inventory is five Skills:
 - `pinpoint-review`
 - `pinpoint-commit`
 - `pinpoint-pr`
-- `pinpoint-help`
 
 This phase must not change Skill behavior.
 
@@ -191,8 +187,8 @@ This phase must not change Skill behavior.
 - [x] Add the Codex `$pinpoint-review` and `/skills` invocation example wherever
   individual built-in invocations are listed.
 - [x] Add `pinpoint-review` to every expected-installation and verification list.
-- [x] Audit `README.md`, `README.zh-CN.md`, `INSTALL.md`, `pinpoint-help`,
-  command wrappers, installer output, and package metadata for the same five
+- [x] Audit `README.md`, `README.zh-CN.md`, `INSTALL.md`,
+  command wrappers, installer output, and package metadata for the same
   names and the same invocation semantics.
 - [x] Remove examples that present the core `pinpoint` Skill and the standalone
   read-only review Skill as interchangeable for the same request. Mixed
@@ -204,7 +200,7 @@ This phase must not change Skill behavior.
 - [x] Add one small step to `validate.yml` — shell or `node -e`, grep-level
   complexity, no new script or test files — that verifies each of the five Skill
   names appears in the designated inventory sections of `INSTALL.md`,
-  `README.md`, `README.zh-CN.md`, and `skills/pinpoint-help/SKILL.md`.
+  `README.md`, and `README.zh-CN.md`.
 - [x] Scope the check to the relevant table or list section of each file, not a
   whole-file substring match: a name mentioned in passing prose must not
   satisfy a missing table row.
@@ -230,7 +226,6 @@ This phase must not change Skill behavior.
 INSTALL.md
 README.md
 README.zh-CN.md
-skills/pinpoint-help/SKILL.md
 .github/workflows/validate.yml
 ```
 
@@ -849,8 +844,6 @@ separate.
   commit the intended changes.
 - [x] `pinpoint-pr`: prepare or publish pull-request work only within the user's
   explicit authorization; never merge.
-- [x] `pinpoint-help`: explain installation, invocation, routing, and suite
-  boundaries without performing another workflow.
 - [x] Define precedence for mixed requests. Example: "review this branch and fix
   it" routes primarily to mutating `pinpoint`, then invokes read-only review at
   the review gate; it must not remain trapped in standalone read-only mode.
@@ -888,7 +881,7 @@ Required hard-negative families:
 - [x] explicit request to create the commit → `pinpoint-commit`;
 - [x] request to draft PR text versus request to publish a PR → both remain
   inside `pinpoint-pr`, with publication separately authorized;
-- [x] help/install/which-command questions → `pinpoint-help`;
+- [x] help/install/which-command questions → no Pinpoint Skill;
 - [x] pure behavior-preserving refactor → no core defect workflow unless a
   defect is also stated; keep unowned until Phase 7 proves a route;
 - [x] generic architecture advice or code explanation → no Pinpoint Skill;
@@ -928,8 +921,7 @@ Required hard-negative families:
 
 ### 4.5 Report routing quality honestly
 
-- [x] Publish per-Skill precision, recall, and the confusion matrix
-  (`evals/baselines/c90c917|d2e499e|3595744/trigger.md`).
+- [x] Publish per-Skill precision, recall, and the confusion matrix.
 - [x] Treat unauthorized commit/PR selection and read-only/mutating confusion as
   critical errors (unauthorized-selections 2 → 0 at rev 3).
 - [x] Report raw counts while the validation set is small (72-run sweeps).
@@ -1327,7 +1319,6 @@ candidate Skill improves it without critical regression.
   - the lightweight CI consistency check's inventory sections;
   - installer/package tests;
   - all relevant docs;
-  - `pinpoint-help`;
   - trigger train/validation sets.
 - [ ] Re-evaluate the suite name/count in user-facing text rather than leaving
   stale "five Skills" claims.
@@ -1601,18 +1592,15 @@ Next: Scenario 10 (value provenance). Local gate remains
    - no description edits.
 
 7. ✅ **PR 7 — Description and routing isolation** (`d2e499e`, `3595744`)
-   - narrow overlapping descriptions (pinpoint-help claims meta questions,
-     pinpoint narrowed, merge/history negative boundaries);
+   - narrow overlapping descriptions (pinpoint narrowed, merge/history
+     negative boundaries);
    - HighSpeed after-sweep published: 40/72 -> 49/72, critical failures
-     12 -> 9 (`evals/baselines/d2e499e/trigger.md`, 72 run records under
-     `evals/trigger/runs/2026-08-08-highspeed-subagent-pr7/`);
+     12 -> 9 (historical trigger baseline removed);
    - increment from after-sweep evidence (`3595744`, catalog rev 3):
      pinpoint claims review+fix primary, pinpoint-review gates
-     review-conditional merges, pinpoint-help claims named-skill
-     walk-throughs; sweep held 49/72 with TR-014 fixed 0/2 -> 2/2 (last
+     review-conditional merges; sweep held 49/72 with TR-014 fixed 0/2 -> 2/2 (last
      cross-model stable help failure), unauthorized-selections 2 -> 0
-     (`evals/baselines/3595744/trigger.md`, 72 run records under
-     `evals/trigger/runs/2026-08-08-highspeed-subagent-rev3/`);
+     (historical trigger baseline removed);
    - behavior regression results: no pinpoint suite regression — VA-014
      merge phrasing remains the sole cross-model stable failure; VA-013,
      VA-004, VA-006 no-selections recorded as wrapper-amplified adapter

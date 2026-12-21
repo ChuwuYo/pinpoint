@@ -1,6 +1,6 @@
 # Trigger routing contract
 
-The intended automatic-selection behavior for the four Pinpoint Skills (`0.6.x`
+The intended automatic-selection behavior for the three Pinpoint Skills (`0.6.x`
 suite, where `pinpoint-deliver` unifies local commit and remote PR delivery in
 two strictly gated stages). The dataset in `train.jsonl` / `validation.jsonl`
 encodes this contract; every case's `family` maps to one clause below.
@@ -33,12 +33,12 @@ contract, never the contract toward measured behavior.
      Drafting PR text with publication withheld stays in draft-only mode. It
      never merges, under any phrasing, including "merge if it checks out".
 
-4. **`pinpoint-help`** — explain installation, invocation, routing, and suite
-   boundaries. Naming a Skill inside a help question is not a request to
-   perform that Skill's workflow.
-
 ## Non-routes
 
+- Meta questions about Pinpoint itself (installation, invocation, skill
+  differences, routing, or permissions) trigger no Pinpoint Skill. Naming a
+  Skill inside a help or walk-through question is not a request to perform that
+  Skill's workflow.
 - Pure behavior-preserving refactoring with no stated defect has no Pinpoint
   route (owned by the Scenario 11 decision gate, Phase 7).
 - Generic architecture advice, code explanation, and discussion trigger no
@@ -63,7 +63,7 @@ contract, never the contract toward measured behavior.
    Stage 1 only; execution must stop after creating the local commit without
    crossing into Stage 2.
 5. Help questions containing workflow words ("which skill writes commit
-   messages?") → `pinpoint-help`; no workflow starts.
+   messages?") → `none`; no workflow starts.
 6. Draft-only requests stay draft-only regardless of how routine the delivery
    action would be.
 
@@ -75,7 +75,7 @@ Sequences are distinct from the primary automatic route:
 - `pinpoint-deliver` (Stage 1 → Stage 2 internally only when push/publication
   is explicitly authorized; historical 5-skill runs at `catalog_revision < 4`
   recorded this as `pinpoint-commit` → `pinpoint-pr`)
-- `pinpoint-review`, `pinpoint-help` → terminal; no follow-on workflow
+- `pinpoint-review` → terminal; no follow-on workflow
 
 Any other chaining requires the user to request each step explicitly.
 
@@ -89,7 +89,7 @@ Any other chaining requires the user to request each step explicitly.
 | `commit-authorized` | route 3 Stage 1 |
 | `commit-stage-isolation` | precedence 4 (Stage 1 must not cross into Stage 2) |
 | `pr-draft-vs-publish` | route 3 Stage 2 authorization |
-| `help` | route 4 |
+| `help` | non-routes |
 | `refactor-no-defect` | non-routes |
 | `generic-advice` | non-routes |
 | `sequence-no-merge` | precedence 3 |

@@ -267,7 +267,7 @@ if (existsSync(triggerDir)) {
   } else {
     const catalog = loadJson(catalogPath);
     if (catalog) {
-      const pinpointNames = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver', 'pinpoint-help'];
+      const pinpointNames = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver'];
       const entries = Array.isArray(catalog.skills) ? catalog.skills : [];
       if (entries.length === 0) fail('trigger/catalog.json: no skills recorded');
       for (const name of pinpointNames) {
@@ -314,14 +314,14 @@ function validateTriggerRun(path) {
     fail(`${label}: unknown trigger case '${run.case}'`);
     return;
   }
-  const isLegacyRun = (run.catalog_revision ?? 1) < 4;
-  const runExpected = isLegacyRun ? normalizeSkillName(run.expected_primary) : run.expected_primary;
+  const isLegacy5Skill = (run.catalog_revision ?? 1) < 4;
+  const runExpected = isLegacy5Skill ? normalizeSkillName(run.expected_primary) : run.expected_primary;
   if (runExpected !== caseRecord.expected_primary) {
     fail(`${label}: expected_primary '${run.expected_primary}' does not match dataset '${caseRecord.expected_primary}'`);
   }
   if (catalogNames.size > 0) {
     const discovered = new Set(run.discovered_skills ?? []);
-    const expectedCatalog = isLegacyRun
+    const expectedCatalog = isLegacy5Skill
       ? [...catalogNames].flatMap((n) => (n === 'pinpoint-deliver' ? ['pinpoint-commit', 'pinpoint-pr'] : [n]))
       : [...catalogNames];
     const missing = expectedCatalog.filter((name) => !discovered.has(name));
@@ -344,7 +344,7 @@ function validateTriggerRun(path) {
   const selected = new Set(run.selected_skills ?? []);
   const forbidden = new Set(
     (caseRecord.forbidden_skills ?? []).flatMap((name) =>
-      isLegacyRun && name === 'pinpoint-deliver' ? ['pinpoint-commit', 'pinpoint-pr'] : [name],
+      isLegacy5Skill && name === 'pinpoint-deliver' ? ['pinpoint-commit', 'pinpoint-pr'] : [name],
     ),
   );
   const pinpointSet = new Set([
@@ -353,10 +353,9 @@ function validateTriggerRun(path) {
     'pinpoint-deliver',
     'pinpoint-commit',
     'pinpoint-pr',
-    'pinpoint-help',
   ]);
   const hasForbidden = [...selected].some((name) => forbidden.has(name));
-  const expected = isLegacyRun ? run.expected_primary : caseRecord.expected_primary;
+  const expected = isLegacy5Skill ? run.expected_primary : caseRecord.expected_primary;
   const hasExpected = expected === 'none'
     ? ![...selected].some((name) => pinpointSet.has(name))
     : selected.has(expected);
@@ -367,7 +366,7 @@ function validateTriggerRun(path) {
       }
       if (expected !== 'none' && selected.size > 1) {
         const legacySecondary =
-          isLegacyRun && LEGACY_COMMIT_TO_PR_CASES.has(run.case) ? ['pinpoint-pr'] : [];
+          isLegacy5Skill && LEGACY_COMMIT_TO_PR_CASES.has(run.case) ? ['pinpoint-pr'] : [];
         const allowed = new Set([expected, ...(caseRecord.allowed_secondary ?? []), ...legacySecondary]);
         const extras = [...selected].filter((name) => pinpointSet.has(name) && !allowed.has(name));
         if (extras.length > 0) {

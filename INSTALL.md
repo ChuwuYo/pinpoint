@@ -11,7 +11,7 @@ npx skills add ChuwuYo/pinpoint --skill '*' -g
 ```
 
 - Omit `-g` to install only in the current project.
-- Replace `'*'` with a single Skill name (`pinpoint`, `pinpoint-review`, `pinpoint-deliver`, or `pinpoint-help`) to install one Skill.
+- Replace `'*'` with a single Skill name (`pinpoint`, `pinpoint-review`, or `pinpoint-deliver`) to install one Skill.
 
 ### With your agent
 
@@ -29,16 +29,15 @@ List the globally installed Skills (omit `-g` for project scope):
 npx skills list -g
 ```
 
-Confirm that all four names appear:
+Confirm that all three names appear:
 
 ```text
 pinpoint
 pinpoint-review
 pinpoint-deliver
-pinpoint-help
 ```
 
-Then start a new session and invoke `pinpoint-help` by name (or via your agent's native Skill trigger).
+Then start a new session and invoke `pinpoint`, `pinpoint-review`, or `pinpoint-deliver` by name (or via your agent's native Skill trigger).
 
 ## Update & Remove
 
@@ -48,10 +47,10 @@ Update globally installed Skills:
 npx skills update -g
 ```
 
-Remove all four Pinpoint Skills globally (omit `-g` for project scope):
+Remove all three Pinpoint Skills globally (omit `-g` for project scope):
 
 ```bash
-npx skills remove pinpoint pinpoint-review pinpoint-deliver pinpoint-help -g
+npx skills remove pinpoint pinpoint-review pinpoint-deliver -g
 ```
 
 ## Installation Boundaries

@@ -34,8 +34,7 @@
         "pinpoint-review",
         "pinpoint-deliver",
         "pinpoint-commit",
-        "pinpoint-pr",
-        "pinpoint-help"
+        "pinpoint-pr"
       ]
     },
     "prompt": {

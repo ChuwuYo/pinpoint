@@ -74,9 +74,8 @@ Coding agents are good at producing plausible patches. The hard part is fixing t
 | `pinpoint` | Full investigation, implementation, validation, and review workflow for fixes and optimizations | Edits + Review |
 | `pinpoint-review` | Adversarial review of a diff, branch, or PR: parallel concern axes, scored re-rank gate, strict noise budget | Read-only |
 | `pinpoint-deliver` | Two-stage gated git delivery: commit staging/messages and PR prose, branch pushes, PR creation, or review replies when authorized | Delivery |
-| `pinpoint-help` | Explain the suite, check boundaries, and route requests without touching repository state | Read-only help |
 
-`pinpoint` loads `pinpoint-review` automatically at its review gate whenever installed (scaling between parallel axis subagents and single-reviewer mode based on risk and harness support). Keeping review, delivery, and help as separate Skills prevents adversarial grading and git delivery rules from bloating unrelated turns.
+`pinpoint` loads `pinpoint-review` automatically at its review gate whenever installed (scaling between parallel axis subagents and single-reviewer mode based on risk and harness support). Keeping review and delivery as separate Skills prevents adversarial grading and git delivery rules from bloating unrelated turns.
 
 ### Three-Tier Progressive Disclosure
 

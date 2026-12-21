@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const triggerDir = join(root, 'evals', 'trigger');
 const runsRoot = process.argv[2] ? resolve(process.argv[2]) : join(triggerDir, 'runs');
 
-const SKILLS = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver', 'pinpoint-help'];
+const SKILLS = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver'];
 const MUTATING = new Set(['pinpoint', 'pinpoint-deliver', 'pinpoint-commit', 'pinpoint-pr']);
 
 function normalizeSkillName(name) {

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-const skillNames = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver', 'pinpoint-help'];
+const skillNames = ['pinpoint', 'pinpoint-review', 'pinpoint-deliver'];
 const allowedFrontmatterKeys = new Set([
   'name',
   'description',
@@ -107,11 +107,6 @@ function validateDocInventory() {
     { file: 'README.md', headings: ['## Skills'], required: true },
     { file: 'README.zh-CN.md', headings: ['## Skills'], required: false },
     { file: 'INSTALL.md', headings: ['## Verify'], required: true },
-    {
-      file: 'skills/pinpoint-help/SKILL.md',
-      headings: ['## Choose the Skill', '## Explain Invocation'],
-      required: true,
-    },
   ];
 
   for (const { file, headings, required } of targets) {

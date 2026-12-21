@@ -70,7 +70,6 @@
         "pinpoint-deliver",
         "pinpoint-commit",
         "pinpoint-pr",
-        "pinpoint-help",
         "none"
       ]
     },
