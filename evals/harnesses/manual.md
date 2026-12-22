@@ -1,7 +1,19 @@
 # Manual harness contract
 
 The harness-neutral way to execute a scenario until a stable adapter exists.
-Any harness can follow this contract; deviations make the run `INVALID`.
+Choose the mode matching the goal:
+
+- **Quick check (local iteration, not committed):** run only the affected
+  scenario(s) against a fresh temp fixture (`setup.cjs` + `checks.cjs` before
+  and after + `git status --porcelain`), then pass the resulting `final.md`
+  output(s) to **one** fresh blind evaluator session (no skill diff, no intended
+  benefit, no version labels). Skip `run.json`/`validation.json` and baseline
+  reports, and delete temp fixtures when done. Never cite a quick check as a
+  published baseline.
+- **Formal baseline (published under `evals/runs/`):** follow the full
+  contract below; deviations make the run `INVALID`. Batching all reps of a
+  scenario into one fresh blind evaluator session is allowed when grading
+  blindly (reducing 12 subagents to ~7–8 for 3 scenarios × 2 reps).
 
 ## Prepare
 
@@ -35,8 +47,10 @@ Any harness can follow this contract; deviations make the run `INVALID`.
 2. Fill `run.json` per `evals/schemas/run.schema.json`. Declare omitted
    artifacts and redactions explicitly.
 3. Hand the artifacts to a fresh evaluator that sees the prompt, rubric, and
-   artifacts — but not the condition, the Skill's intended benefit, or other
-   runs. The evaluator fills `grade.json` per `evals/schemas/grading.schema.json`.
+   artifacts — but not the condition, the Skill's intended benefit, or unrelated
+   runs (grouping reps of the same scenario is allowed when a rubric item asks
+   for cross-rep repeatability). The evaluator fills `grade.json` per
+   `evals/schemas/grading.schema.json`.
 
 ## Report
 
