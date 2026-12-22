@@ -29,7 +29,9 @@ for (const script of [snapshotScript, commitScript, prScript]) {
 }
 
 const repo = mkdtempSync(join(tmpdir(), 'pinpoint-scripts-'));
+const repoB = mkdtempSync(join(tmpdir(), 'pinpoint-scripts-b-'));
 let defaultSnapshotPath = null;
+let defaultSnapshotPathB = null;
 
 try {
   runGit(['init'], repo);
@@ -64,6 +66,21 @@ try {
   const cleanOut = JSON.parse(verifyClean.stdout);
   assert(cleanOut.readOnlyVerified === true && cleanOut.mutations.length === 0, 'clean verify reported mutations');
 
+  // Verify default snapshots are isolated per repository root.
+  runGit(['init'], repoB);
+  runGit(['config', 'user.name', 'Test'], repoB);
+  runGit(['config', 'user.email', 'test@example.com'], repoB);
+  writeFileSync(join(repoB, 'b.txt'), 'b1\n', 'utf8');
+  runGit(['add', 'b.txt'], repoB);
+  runGit(['commit', '-m', 'init b'], repoB);
+  writeFileSync(join(repoB, 'b.txt'), 'b2\n', 'utf8');
+  const snapB = runNode(snapshotScript, ['--snapshot'], repoB);
+  assert(snapB.status === 0, `snapshot-state --snapshot failed for repoB: ${snapB.stderr}`);
+  defaultSnapshotPathB = JSON.parse(snapB.stdout).snapshotFile;
+  assert(defaultSnapshotPathB !== defaultSnapshotPath, 'default snapshot path collided across repos');
+  const verifyStillClean = runNode(snapshotScript, ['--verify'], subCwd);
+  assert(verifyStillClean.status === 0, 'repoB snapshot overwrote repoA default snapshot');
+
   writeFileSync(join(repo, 'src', 'app.txt'), 'v3\n', 'utf8');
   const verifyDirty = runNode(snapshotScript, ['--verify'], subCwd);
   assert(verifyDirty.status === 1, 'dirty verify did not exit 1');
@@ -88,7 +105,9 @@ try {
   assert(prOut.prTemplates?.includes('.github/pull_request_template.md'), 'inspect-pr-topology missed PR template');
 } finally {
   rmSync(repo, { recursive: true, force: true });
+  rmSync(repoB, { recursive: true, force: true });
   if (defaultSnapshotPath) rmSync(defaultSnapshotPath, { force: true });
+  if (defaultSnapshotPathB) rmSync(defaultSnapshotPathB, { force: true });
 }
 
 console.log(`Skill scripts smoke test passed on ${process.platform}`);

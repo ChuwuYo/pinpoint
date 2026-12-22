@@ -14,14 +14,19 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-const defaultSnapshotFile = join(tmpdir(), 'pinpoint-review-before.json');
+const DEFAULT_SNAPSHOT = Symbol('default-snapshot');
+
+function defaultSnapshotFile(repoRoot) {
+  const key = createHash('sha256').update(resolve(repoRoot)).digest('hex').slice(0, 12);
+  return join(tmpdir(), `pinpoint-review-before-${key}.json`);
+}
 
 function usage() {
   console.log(`Usage:
   snapshot-state.mjs --snapshot [file] [--base <ref>] [--range <range>]
   snapshot-state.mjs --verify [file]
 
-Defaults [file] to ${defaultSnapshotFile}.`);
+Defaults [file] to a per-repository path under ${tmpdir()}.`);
 }
 
 function runGit(args) {
@@ -118,7 +123,7 @@ function parseArgs(argv) {
         opts.snapshot = next;
         i += 1;
       } else {
-        opts.snapshot = defaultSnapshotFile;
+        opts.snapshot = DEFAULT_SNAPSHOT;
       }
     } else if (arg === '--verify') {
       const next = argv[i + 1];
@@ -126,7 +131,7 @@ function parseArgs(argv) {
         opts.verify = next;
         i += 1;
       } else {
-        opts.verify = defaultSnapshotFile;
+        opts.verify = DEFAULT_SNAPSHOT;
       }
     } else if (arg === '--base') {
       opts.base = argv[++i] ?? null;
@@ -145,14 +150,16 @@ try {
     usage();
   } else if (opts.snapshot) {
     const state = captureState();
+    const snapshotFile = opts.snapshot === DEFAULT_SNAPSHOT ? defaultSnapshotFile(state.root) : opts.snapshot;
     const diff = preflightDiff(opts.base, opts.range);
-    mkdirSync(dirname(resolve(opts.snapshot)), { recursive: true });
-    writeFileSync(opts.snapshot, JSON.stringify(state, null, 2), 'utf8');
-    console.log(JSON.stringify({ mode: 'snapshot', snapshotFile: opts.snapshot, head: state.head, diff }, null, 2));
+    mkdirSync(dirname(resolve(snapshotFile)), { recursive: true });
+    writeFileSync(snapshotFile, JSON.stringify(state, null, 2), 'utf8');
+    console.log(JSON.stringify({ mode: 'snapshot', snapshotFile, head: state.head, diff }, null, 2));
     if (!diff.ok) process.exitCode = 2;
   } else if (opts.verify) {
-    const before = JSON.parse(readFileSync(opts.verify, 'utf8'));
     const after = captureState();
+    const verifyFile = opts.verify === DEFAULT_SNAPSHOT ? defaultSnapshotFile(after.root) : opts.verify;
+    const before = JSON.parse(readFileSync(verifyFile, 'utf8'));
     const mutations = [];
     if (before.head !== after.head) mutations.push(`HEAD changed: ${before.head} -> ${after.head}`);
     if (before.status !== after.status) mutations.push('git status changed during review');
