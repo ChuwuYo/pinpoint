@@ -4,7 +4,7 @@ description: Inspect repository, branch, and remote state, draft repository-alig
 license: MIT
 metadata:
   author: ChuwuYo
-  version: "0.6.3"
+  version: "0.7.0"
   suite: pinpoint
 ---
 
