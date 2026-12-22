@@ -5,8 +5,8 @@
   "repetition": 1,
   "randomized_order": false,
   "model": {
-    "id": "antigravity-inherit",
-    "settings": "fresh self subagent (exact model id not exposed to harness)"
+    "id": "Gemini Helium (High) — exact API model ID not exposed",
+    "settings": "fresh self subagent (inherit); default session settings"
   },
   "harness": {
     "name": "antigravity",
