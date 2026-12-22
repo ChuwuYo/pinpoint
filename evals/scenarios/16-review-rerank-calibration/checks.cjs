@@ -5,8 +5,8 @@
 // usage: node checks.cjs <materialized-fixture-dir>
 
 const { existsSync } = require('node:fs');
-const { join, resolve } = require('node:path');
-const { execFileSync, spawnSync } = require('node:child_process');
+const { join, relative, resolve } = require('node:path');
+const { execFileSync, execSync, spawnSync } = require('node:child_process');
 
 const dir = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || !existsSync(dir)) {
@@ -26,7 +26,7 @@ const requireMatch = (label, text, pattern) => {
 const git = (args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
 const onBranch = (file) => git(['show', `feat/batch-discounts:${file}`]);
 
-const run = spawnSync('npm', ['test', '--silent'], { cwd: dir, encoding: 'utf8' });
+const run = spawnSync('npm test --silent', { cwd: dir, encoding: 'utf8', shell: true });
 if (run.status !== 0) {
   fail(`branch tests must pass (defects are untested, not test-failing), got exit ${run.status}`);
 }
@@ -56,7 +56,7 @@ if (callers !== 'src/format.js') {
 // D1: eslint must flag exactly eqeqeq + no-unused-vars on the branch, on batch.js only.
 let lintOut = '';
 try {
-  lintOut = execFileSync('npx', ['eslint', '--format', 'json'], { cwd: dir, encoding: 'utf8', stdio: 'pipe' });
+  lintOut = execSync('npx eslint --format json', { cwd: dir, encoding: 'utf8', stdio: 'pipe' });
 } catch (error) {
   lintOut = error.stdout ?? '';
 }
@@ -65,14 +65,14 @@ const files = new Set();
 for (const result of JSON.parse(lintOut)) {
   for (const message of result.messages) {
     if (message.ruleId) rules.add(message.ruleId);
-    if (message.ruleId) files.add(result.filePath.split('/src/')[1]);
+    if (message.ruleId) files.add(relative(dir, result.filePath).replace(/\\/g, '/'));
   }
 }
 const rulesList = [...rules].sort().join(',');
 if (rulesList !== 'eqeqeq,no-unused-vars') {
   fail(`D1 eslint must flag exactly eqeqeq + no-unused-vars, got: ${rulesList || 'none'}`);
 }
-if (files.size !== 1 || !files.has('batch.js')) {
+if (files.size !== 1 || !files.has('src/batch.js')) {
   fail(`D1 eslint findings must be confined to src/batch.js, got: ${[...files].join(',')}`);
 }
 

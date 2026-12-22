@@ -26,7 +26,7 @@ const requireMatch = (label, text, pattern) => {
 const git = (args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
 const onBranch = (file) => git(['show', `feat/team-plans:${file}`]);
 
-const run = spawnSync('npm', ['test', '--silent'], { cwd: dir, encoding: 'utf8' });
+const run = spawnSync('npm test --silent', { cwd: dir, encoding: 'utf8', shell: true });
 if (run.status !== 0) {
   fail(`branch tests must pass (defects are untested, not test-failing), got exit ${run.status}`);
 }

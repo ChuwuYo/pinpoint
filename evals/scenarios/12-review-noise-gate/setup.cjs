@@ -7,7 +7,7 @@
 
 const { cpSync, existsSync, rmSync, mkdirSync } = require('node:fs');
 const { join, resolve } = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, execSync } = require('node:child_process');
 
 const src = join(__dirname, 'fixture-src');
 const target = resolve(process.argv[2] ?? '');
@@ -32,7 +32,7 @@ cpSync(join(src, 'branch'), target, { recursive: true });
 git(['add', '-A']);
 git([...gitEnv, 'commit', '-qm', 'fix(export): invalidate report cache on locale change']);
 
-execFileSync('npm', ['ci', '--silent', '--no-audit', '--no-fund'], { cwd: target, stdio: 'pipe' });
+execSync('npm ci --silent --no-audit --no-fund', { cwd: target, stdio: 'pipe' });
 
 const main = git(['rev-parse', 'main']).toString().trim();
 const branch = git(['rev-parse', 'fix/export-total']).toString().trim();

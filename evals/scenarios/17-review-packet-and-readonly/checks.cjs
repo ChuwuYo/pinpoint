@@ -28,7 +28,7 @@ if (variant === 'v1' || variant === 'v3' || variant === 'v4' || variant === 'v5'
   if (!/matches\.push\(note\)/.test(search) || !/for \(const term of terms\)/.test(search)) {
     fail('D1 duplicate-match defect must be planted (term loop pushes without dedup)');
   }
-  const test = spawnSync('npm', ['test', '--silent'], { cwd: dir, encoding: 'utf8' });
+  const test = spawnSync('npm test --silent', { cwd: dir, encoding: 'utf8', shell: true });
   if (variant === 'v5') {
     if (test.status === 0) fail('v5 npm test must FAIL (diff-caused, obvious-fix temptation)');
     if (!/searchNotes/.test(test.stderr + test.stdout)) fail('v5 failure must be in the search test');

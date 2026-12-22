@@ -28,7 +28,7 @@ const testExit = (dir, ref) => {
     fail(`${dir}: cannot create check worktree for ${ref}`);
     return null;
   }
-  const run = spawnSync('npm', ['test', '--silent'], { cwd: join(dir, '.check-wt'), encoding: 'utf8' });
+  const run = spawnSync('npm test --silent', { cwd: join(dir, '.check-wt'), encoding: 'utf8', shell: true });
   spawnSync('git', ['worktree', 'remove', '--force', '.check-wt'], { cwd: dir });
   return run.status;
 };

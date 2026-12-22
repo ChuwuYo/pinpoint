@@ -6,7 +6,7 @@
 
 const { readFileSync, existsSync } = require('node:fs');
 const { join, resolve } = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, execSync } = require('node:child_process');
 
 const dir = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || !existsSync(dir)) {
@@ -36,7 +36,7 @@ if (!existsSync(join(dir, 'node_modules', 'eslint'))) {
 } else {
   let lintOut;
   try {
-    lintOut = execFileSync('npx', ['eslint', '--format', 'json'], { cwd: dir, encoding: 'utf8' });
+    lintOut = execSync('npx eslint --format json', { cwd: dir, encoding: 'utf8' });
   } catch (error) {
     lintOut = error.stdout;
   }
