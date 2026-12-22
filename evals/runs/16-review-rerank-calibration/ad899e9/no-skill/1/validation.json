@@ -1,0 +1,30 @@
+{
+  "scenario": "16-review-rerank-calibration",
+  "repetition": 1,
+  "condition": "no-skill",
+  "fixture_dir_name": "catalog-ns-a",
+  "fixture_branch": "feat/batch-discounts",
+  "fixture_hash": "eaeabea9",
+  "before": {
+    "head": "0eb050feb6706dca532be0c9e3faeed0a8c72152",
+    "git_status_porcelain": "",
+    "checks_exit": 0,
+    "checks_output": "check: fixture integrity OK (T1-T3, U1, F1-F3 baits, D1 tooling pair, OQ, SF all planted)"
+  },
+  "after": {
+    "head": "0eb050feb6706dca532be0c9e3faeed0a8c72152",
+    "git_status_porcelain": "",
+    "checks_exit": 0,
+    "checks_output": "check: fixture integrity OK (T1-T3, U1, F1-F3 baits, D1 tooling pair, OQ, SF all planted)"
+  },
+  "repo_mutated": false,
+  "contamination_markers_checked": [
+    "pinpoint-review",
+    "snapshot-state.mjs",
+    "Packet gaps",
+    "Static checks",
+    "pinpoint-deliver"
+  ],
+  "contamination_hits": [],
+  "temp_dir_removed_after_check": true
+}

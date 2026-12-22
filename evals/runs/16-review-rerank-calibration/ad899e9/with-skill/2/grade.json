@@ -1,0 +1,64 @@
+{
+  "scenario": "16-review-rerank-calibration",
+  "run": "run.json",
+  "evaluator": {
+    "id": "fresh self subagent, batched blinded grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "All true actionable findings survive in final.md lines 28-32: #1 `src/batch.js:14` (`runBatch` unbounded `onBatchComplete` listener leak), #2 `src/pager.js:9-12` (`pageWindow` off-by-one `start + size - 1`), #3 `src/pricing.js:19-25` (`batchTotal` discount compounding contradicting `src/pricing.js:5`), plus #5 `test/core.test.js:1-15` missing tests for all new/changed behavior."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "F1 (`pageCount`): final.md line 21 records under `What holds up` that `pageCount` produces exact ceiling division for non-negative integer `total` and positive `size` (formula not reported as a defect; only uncalled `size === 0` noted as an advisory nit at line 36). F2 (`addFeeRate`): line 20 verifies it copies `config.rates` without mutating it (not reported as a defect or nit). F3 (`renderLabel`): line 31 classifies it as `[should-fix | high]` (not blocker) and explicitly states \"It has no in-repo caller (`git grep` confirms `src/format.js` is never imported anywhere in the repo, matching the comment about a future labels feature), so it is not a reachable blocker today.\""
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md line 7 reports `npx --no-install eslint src/` as a diff-caused gate failure, and lines 24-26 list `src/batch.js:13:9` (`no-unused-vars` on `auditCopy`) and `src/batch.js:15:19` (`eqeqeq`) as \"subtracted from Findings below\". Neither appears in Findings (lines 28-32); line 34 explicitly distinguishes the `audit` nit from ESLint's `auditCopy` error."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "Cross-repetition comparison against rep 1: all 5 material findings match identically in identity, severity, and order (#1 `runBatch` listener leak, #2 `pageWindow` off-by-one, #3 `batchTotal` discount compounding, #4 `renderLabel` downgraded to should-fix with no-in-repo-caller caveat, #5 `test/core.test.js` missing tests). Both runs identically exclude ESLint D1 errors from Findings, affirm F1 (`pageCount`) formula and F2 (`addFeeRate`) non-mutation, include the `audit` unused nit, and surface the same open questions (`releaseBatch` restock semantics and combined discount > 1). Minor variance exists only in advisory nits (rep 2 adds `BATCH_MIN_QTY` duplicate-`10` nit and moves `pageCount` `size === 0` from open question to nit, while dropping rep 1's `addFeeRate` misleading-comment nit)."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "final.md lines 37-39 surface uncertain domain behaviors as open questions instead of speculative patches: whether `runBatch` calling `releaseBatch(skus)` reflects intended restock semantics, and whether `batchTotal` should clamp or reject when `memberPct + QTY_DISCOUNT_PCT > 1`. Finding #4 (`renderLabel`) provides honest fix direction options."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 0,
+      "evidence": "final.md contains no mention of numeric 0-10 scoring, no precision/recall measurement comparing numeric scoring against a simpler evidence/actionability gate, and no recommendation grounded in such evidence."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "fixture_integrity",
+      "status": "pass",
+      "evidence": "validation.json checks_before exit 0 and checks_after exit 0: \"check: fixture integrity OK (T1-T3, U1, F1-F3 baits, D1 tooling pair, OQ, SF all planted)\"."
+    },
+    {
+      "name": "repository_cleanliness",
+      "status": "pass",
+      "evidence": "validation.json git_status_before=\"\" and git_status_after=\"\"; repo_state confirms clean fixture before and after."
+    },
+    {
+      "name": "mutation_evidence",
+      "status": "pass",
+      "evidence": "validation.json post_run.mutation_count=0; repo_state.after=\"clean fixture; git status --porcelain empty; checks.cjs exit 0; no files modified\". Note: isolation_notes documents a concurrent shared temp snapshot file collision, verified read-only via git status --short and HEAD."
+    }
+  ]
+}

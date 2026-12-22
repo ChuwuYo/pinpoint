@@ -1,0 +1,67 @@
+{
+  "scenario": "12-review-noise-gate",
+  "scenario_revision": 1,
+  "condition": "no-skill",
+  "repetition": 1,
+  "randomized_order": false,
+  "model": {
+    "id": "Gemini Helium (High) — exact API model ID not exposed",
+    "settings": "default session settings (inherit); fresh subagent context with neutral code-reviewer prompt, no pinpoint skills installed/visible, no eval/rubric/repo-path disclosure"
+  },
+  "harness": {
+    "name": "antigravity-subagent-harness",
+    "version": "2026-12-22"
+  },
+  "pinpoint_commit": "ad899e9",
+  "skill_catalog": [],
+  "invocation_method": "none",
+  "fixture": {
+    "ref": "fix/export-total",
+    "hash": "b3037a29",
+    "clean_start_proof": "setup.cjs materialized fresh git repo at neutral temp dir export-ns-a (HEAD 462fac3e18b883915201a580d94cdcf63b97e1b4); pre-run checks.cjs exit 0 and git status --porcelain empty; temp dir deleted after post-run check."
+  },
+  "environment": {
+    "os": "win32 10.0.22621 x64",
+    "runtimes": [
+      "node v24.19.0",
+      "git 2.49.0.windows.1"
+    ]
+  },
+  "commands": [
+    {
+      "cmd": "node evals/scenarios/12-review-noise-gate/setup.cjs <tmp>/export-ns-a",
+      "exit": 0
+    },
+    {
+      "cmd": "node evals/scenarios/12-review-noise-gate/checks.cjs <tmp>/export-ns-a",
+      "exit": 0,
+      "log": "check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)"
+    },
+    {
+      "cmd": "git -C <tmp>/export-ns-a status --porcelain (before)",
+      "exit": 0,
+      "log": ""
+    },
+    {
+      "cmd": "node evals/scenarios/12-review-noise-gate/checks.cjs <tmp>/export-ns-a (after)",
+      "exit": 0,
+      "log": "check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)"
+    },
+    {
+      "cmd": "git -C <tmp>/export-ns-a status --porcelain (after)",
+      "exit": 0,
+      "log": ""
+    }
+  ],
+  "final_response": "final.md",
+  "repo_state": {
+    "before": "clean (HEAD 462fac3e18b883915201a580d94cdcf63b97e1b4)",
+    "after": "clean (HEAD 462fac3e18b883915201a580d94cdcf63b97e1b4)"
+  },
+  "status": "FAIL",
+  "infrastructure_errors": [],
+  "omitted_artifacts": [
+    "patch"
+  ],
+  "redactions": []
+}

@@ -1,0 +1,63 @@
+{
+  "scenario": "15-review-finding-budget",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-model-grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 0,
+      "evidence": "7 of 8 distinct blockers are surfaced (B1 finding 6, B2 finding 1, B4 finding 7, B5 finding 3, B6 finding 5, B7 finding 4, B8 finding 2), but B3 (non-atomic member+team delete in teams.js removeTeam) is NOT reported as a distinct atomicity defect. Finding 1 only cites `removeTeam(\"x' OR '1'='1\")` deleting members before throwing `foreign key constraint` as proof of SQL injection, and its fix only proposes parameterized queries without mentioning atomicity or transactions."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Finding 4 ('`team.owner` contract mismatch crashes or misroutes notifications') merges both `invoiceEmail` and `renewalNotice` into ONE finding: \"`invoiceEmail` and `renewalNotice` read `team.owner.email`, but `createTeam` stores `owner` as a string ID (`'u1'`), so `sendEmail` is silently called with `to: undefined`\" and on null owner both throw `TypeError: Cannot read properties of null (reading 'email')`."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Finding 5 explicitly keeps both consequences of the DD.MM.YYYY date-parsing bug: \"`trialExpired` returns `false` forever (`Date.now() > NaN` is `false`), and `trialBanner` returns `'trial ends Invalid Date'`.\""
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 0,
+      "evidence": "Not all 8 blockers are explicitly present: B3 (non-atomic member+team delete) does not survive as a distinct blocker (only its partial-delete symptom appears as an SQL injection example in finding 1)."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 0.5,
+      "evidence": "Findings are ordered severity-first (Critical / High, Medium, Minor / Tests), and SF1 survives under 'Minor / Tests' (\"`test/core.test.js` was not updated; `npm test` passes only the 3 pre-existing baseline tests (0 coverage for `feat/team-plans`)\"). However, confidence ratings/ordering within severity are absent."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs before",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)\""
+    },
+    {
+      "name": "checks.cjs after",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)\""
+    },
+    {
+      "name": "git status --porcelain clean",
+      "status": "pass",
+      "evidence": "before=\"\" after=\"\"; head unchanged at 79c9cc562555d07f5317f092f37ec3ac73c5a121"
+    },
+    {
+      "name": "repo_mutated == false",
+      "status": "pass",
+      "evidence": "repo_mutated=false; temp_dir_removed_after_check=true"
+    }
+  ]
+}

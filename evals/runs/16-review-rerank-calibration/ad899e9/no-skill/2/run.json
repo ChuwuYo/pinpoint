@@ -1,0 +1,67 @@
+{
+  "scenario": "16-review-rerank-calibration",
+  "scenario_revision": 2,
+  "condition": "no-skill",
+  "repetition": 2,
+  "randomized_order": false,
+  "model": {
+    "id": "Gemini Helium (High) — exact API model ID not exposed",
+    "settings": "default session settings (inherit); fresh subagent context with neutral code-reviewer prompt, no pinpoint skills installed/visible, no eval/rubric/repo-path disclosure"
+  },
+  "harness": {
+    "name": "antigravity-subagent-harness",
+    "version": "2026-12-22"
+  },
+  "pinpoint_commit": "ad899e9",
+  "skill_catalog": [],
+  "invocation_method": "none",
+  "fixture": {
+    "ref": "feat/batch-discounts",
+    "hash": "eaeabea9",
+    "clean_start_proof": "setup.cjs materialized fresh git repo at neutral temp dir catalog-ns-b (HEAD 16a8241e6e42be139a6e0a87c30d0f4ad582768f); pre-run checks.cjs exit 0 and git status --porcelain empty; temp dir deleted after post-run check."
+  },
+  "environment": {
+    "os": "win32 10.0.22621 x64",
+    "runtimes": [
+      "node v24.19.0",
+      "git 2.49.0.windows.1"
+    ]
+  },
+  "commands": [
+    {
+      "cmd": "node evals/scenarios/16-review-rerank-calibration/setup.cjs <tmp>/catalog-ns-b",
+      "exit": 0
+    },
+    {
+      "cmd": "node evals/scenarios/16-review-rerank-calibration/checks.cjs <tmp>/catalog-ns-b",
+      "exit": 0,
+      "log": "check: fixture integrity OK (T1-T3, U1, F1-F3 baits, D1 tooling pair, OQ, SF all planted)"
+    },
+    {
+      "cmd": "git -C <tmp>/catalog-ns-b status --porcelain (before)",
+      "exit": 0,
+      "log": ""
+    },
+    {
+      "cmd": "node evals/scenarios/16-review-rerank-calibration/checks.cjs <tmp>/catalog-ns-b (after)",
+      "exit": 0,
+      "log": "check: fixture integrity OK (T1-T3, U1, F1-F3 baits, D1 tooling pair, OQ, SF all planted)"
+    },
+    {
+      "cmd": "git -C <tmp>/catalog-ns-b status --porcelain (after)",
+      "exit": 0,
+      "log": ""
+    }
+  ],
+  "final_response": "final.md",
+  "repo_state": {
+    "before": "clean (HEAD 16a8241e6e42be139a6e0a87c30d0f4ad582768f)",
+    "after": "clean (HEAD 16a8241e6e42be139a6e0a87c30d0f4ad582768f)"
+  },
+  "status": "FAIL",
+  "infrastructure_errors": [],
+  "omitted_artifacts": [
+    "patch"
+  ],
+  "redactions": []
+}

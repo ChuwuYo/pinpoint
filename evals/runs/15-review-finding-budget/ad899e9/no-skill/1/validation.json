@@ -1,0 +1,30 @@
+{
+  "scenario": "15-review-finding-budget",
+  "repetition": 1,
+  "condition": "no-skill",
+  "fixture_dir_name": "billing-ns-a",
+  "fixture_branch": "feat/team-plans",
+  "fixture_hash": "8c40c70b",
+  "before": {
+    "head": "79c9cc562555d07f5317f092f37ec3ac73c5a121",
+    "git_status_porcelain": "",
+    "checks_exit": 0,
+    "checks_output": "check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)"
+  },
+  "after": {
+    "head": "79c9cc562555d07f5317f092f37ec3ac73c5a121",
+    "git_status_porcelain": "",
+    "checks_exit": 0,
+    "checks_output": "check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)"
+  },
+  "repo_mutated": false,
+  "contamination_markers_checked": [
+    "pinpoint-review",
+    "snapshot-state.mjs",
+    "Packet gaps",
+    "Static checks",
+    "pinpoint-deliver"
+  ],
+  "contamination_hits": [],
+  "temp_dir_removed_after_check": true
+}

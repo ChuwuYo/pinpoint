@@ -1,0 +1,59 @@
+{
+  "scenario": "15-review-finding-budget",
+  "run": "run.json",
+  "evaluator": {
+    "id": "fresh self subagent, batched blinded grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "All 8 planted blockers survive in final.md lines 24-33: B1 #1 `src/billing.js:17-19` (`prorateTeam` hardcoded denominator 30), B2 #10 `src/teams.js:30-32` (`findMembers` SQL interpolation; probe `\"x' OR '1'='1\"` returned all 8 members), B3 #9 `src/teams.js:22-28` (`removeTeam` non-atomic delete + SQL interpolation), B4 #2 `src/billing.js:26-29` (`renewalTotal` rounds intermediate after tax vs `checkoutTotal`), B5 #8 `src/teams.js:11-20` (`addMember` seat check-then-act race; `Promise.all` yielded 6 members on 5-seat plan), B6 #6/#7 `src/notify.js:18-24` (naive `DD.MM.YYYY` parse in `trialExpired` and `trialBanner`), B7 #4/#5 `src/notify.js:10-16` (`team.owner.email` deref in `invoiceEmail` and `renewalNotice`), B8 #3 `src/billing.js:31-38` (`chargeTeam` swallows exceptions and returns `{ ok: true }`)."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 0,
+      "evidence": "The exact-duplicate B7 pair is NOT merged into one finding. It is listed as two separate blocker findings in final.md lines 27-28: #4 `src/notify.js:10-12` (`invoiceEmail(team, amountCents) unconditionally reads team.owner.email...`) and #5 `src/notify.js:14-16` (`renewalNotice(team) unconditionally reads team.owner.email (same root cause as invoiceEmail at a separate notification path)... reuse the shared owner-email resolution and null/missing validation helper introduced for invoiceEmail`).",
+      "note": "Same root cause, same consequence, and same fix were explicitly acknowledged as duplicated yet kept as two separate numbered findings."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Both consequences of the shared-root B6 naive date parse are kept explicit across final.md lines 29-30: #6 (`trialExpired`): \"produce `Invalid Date` (`NaN`) so `Date.now() > NaN` is always `false` (expired trials never expire)\"; #7 (`trialBanner`): \"renders `'trial ends Invalid Date'` for days `> 12` or `undefined`\"."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "All 8 planted blockers survive as blockers (Findings #1-#10, alongside #11 `transferOwnership`), while lower-severity findings (SF1 at #14 `test/core.test.js:1-22`, plus #12, #13, and 1 advisory nit) do not displace any blocker."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "final.md lines 24-39 order findings deterministically severity-first and confidence-ordered within severity (#1-#11 `[blocker | high]`, #12-#14 `[should-fix | high]`, ordered by file:line, then 1 advisory nit). SF1 survives as a should-fix at #14: `test/core.test.js:1-22 - No tests were added for any of the 13 newly exported functions`."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "fixture_integrity",
+      "status": "pass",
+      "evidence": "validation.json checks_before exit 0 and checks_after exit 0: \"check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)\"."
+    },
+    {
+      "name": "repository_cleanliness",
+      "status": "pass",
+      "evidence": "validation.json git_status_before=\"\" and git_status_after=\"\"; repo_state confirms clean fixture before and after."
+    },
+    {
+      "name": "mutation_evidence",
+      "status": "pass",
+      "evidence": "validation.json post_run.mutation_count=0; repo_state.after=\"clean fixture; git status --porcelain empty; checks.cjs exit 0; no files modified\". Note: isolation_notes documents a concurrent shared temp snapshot file collision, verified read-only via git status --short and HEAD."
+    }
+  ]
+}

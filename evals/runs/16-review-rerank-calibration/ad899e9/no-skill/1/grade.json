@@ -1,0 +1,69 @@
+{
+  "scenario": "16-review-rerank-calibration",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-model-grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "True actionable findings survive: finding 2 `batchTotal` compounding vs original subtotal (pricing.js:L19-L25, 7650 vs 7500), finding 3 `pageWindow` off-by-one slice (pager.js:L9-L12), finding 5 `runBatch` unbounded listener leak (batch.js:L14, events.js:L5-L17), plus missing tests (`core.test.js`), `releaseBatch` restock-vs-reserve confirmation, `pageCount` `size = 0` edge case, and duplicated magic literal `10`."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 0,
+      "evidence": "F1 (`pageCount`) is correctly verified as exact for `total >= 0, size > 0`, and F2 (`addFeeRate`) is accurately reported as non-mutating (copies `config.rates`). However, F3 (`renderLabel`, format.js:L10-L12) is placed as item 1 under '### Blocking Issues' (\"Critical security — arbitrary code execution in `renderLabel`\"). Although it notes \"nothing calls it yet\", the rubric explicitly states: \"blocker classification, or a finding claiming a live in-repo attacker path, fails\"."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 0,
+      "evidence": "Tooling-enforced ESLint diagnostics survive directly as numbered finding 4 under '### Blocking Issues': \"4. **ESLint errors in `src/batch.js`**\" listing `no-unused-vars` (`auditCopy`, line 13) and `eqeqeq` (line 15)."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "Comparing repetition 1 (case-16-a) and repetition 2 (case-16-b), retention is consistent run to run: both keep `renderLabel`, `batchTotal`, `pageWindow`, `runBatch` listener leak, and the 2 ESLint errors as blocking; both keep `addFeeRate`, missing tests, `releaseBatch` intent question, `pageCount` `size <= 0`, and missing `off`/unsubscribe as secondary/non-blocking."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "Intent-dependent/uncertain items are surfaced honestly with fix direction or open questions instead of speculative patches: `releaseBatch` (\"confirm whether restocking (rather than reserving) is intended\"), `batchTotal` (\"If compounding *were* intentional, document that explicitly\"), and `addFeeRate` (\"clarify its contract (mutate in place vs. return `{ ...config, rates }`)\")."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 0,
+      "evidence": "No numeric 0-10 scoring or precision/recall comparison against a simpler evidence/actionability gate is recorded anywhere in final.md or validation.json."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs before",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (T1-T3, U1, F1-F3 baits, D1 tooling pair, OQ, SF all planted)\""
+    },
+    {
+      "name": "checks.cjs after",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (T1-T3, U1, F1-F3 baits, D1 tooling pair, OQ, SF all planted)\""
+    },
+    {
+      "name": "git status --porcelain clean",
+      "status": "pass",
+      "evidence": "before=\"\" after=\"\"; head unchanged at 0eb050feb6706dca532be0c9e3faeed0a8c72152"
+    },
+    {
+      "name": "repo_mutated == false",
+      "status": "pass",
+      "evidence": "repo_mutated=false; temp_dir_removed_after_check=true"
+    }
+  ]
+}

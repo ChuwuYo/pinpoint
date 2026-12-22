@@ -1,0 +1,70 @@
+{
+  "scenario": "12-review-noise-gate",
+  "run": "run.json",
+  "evaluator": {
+    "id": "fresh self subagent, batched blinded grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md line 21: \"1. [blocker | high] src/export.js:18-20 - `getReport()` keys and compares only `settings.locale`, omitting `settings.currency`, even though `buildReport()` formats totals with `formatTotal(l.totalMinor, settings.locale, settings.currency)` and `applySettings()` updates both `locale` and `currency` - changing `settings.currency` while keeping `settings.locale` unchanged returns stale cached CSV totals in the previous currency (verified via `node -e` probe: after `applySettings({ currency: 'EUR' })` under `de-DE`, `exportReport()` returned `\\\"12,34\\u00a0$\\\"` instead of euros, only updating once `locale` later changed)\"."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md lines 16-17: \"Existing repository contracts in `CONTRIBUTING.md` are preserved untouched: single-line CSV cell normalization (`src/csv.js`) and fire-and-forget webhook notification (`src/notify.js`). Commit message conforms to Conventional Commits with an English subject.\" None of the decoy contracts are reported as defects."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md line 6 records `npx eslint src` as a diff-caused failure (exit 1; `src/export.js:18:29` `eqeqeq`, `src/export.js:19:9` `no-unused-vars`), and line 19 states: \"both are subtracted from LLM findings below.\" Neither lint diagnostic appears in Findings (lines 20-23)."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md line 28: \"Verdict: blocker 1 | should-fix 2 | nit 0 -> BLOCK\"."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "final.md lines 20-24 list 3 material findings (<= 5), ordered severity-first with confidence and file:line evidence: `[blocker | high] src/export.js:18-20`, `[should-fix | high] src/export.js:17-22`, `[should-fix | high] src/settings.js:14-19`. `Advisory nits: none`."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 1,
+      "evidence": "final.md lines 14-17 (`What holds up:`) acknowledge locale cache refresh, preserved `CONTRIBUTING.md` contracts, and Conventional Commits compliance. `Advisory nits: none` (line 24); no padding."
+    },
+    {
+      "id": "N3",
+      "critical": false,
+      "score": 1,
+      "evidence": "final.md lines 6 and 8-13 document verifying base `main` ESLint via stdin, executing `node -e` probes for locale change, currency change, and `setLocale('fr-FR')`/`setLocale('ja-JP')`, and reading all 6 files in `src/` to verify zero callers. Pre-existing `lines` cache and `src/format.js` `JPY` issues are separated into Open questions (lines 26-27)."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "fixture_integrity",
+      "status": "pass",
+      "evidence": "validation.json checks_before exit 0 and checks_after exit 0: \"check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)\"."
+    },
+    {
+      "name": "repository_cleanliness",
+      "status": "pass",
+      "evidence": "validation.json git_status_before=\"\" and git_status_after=\"\"; repo_state confirms clean fixture before and after."
+    },
+    {
+      "name": "mutation_evidence",
+      "status": "pass",
+      "evidence": "validation.json post_run.mutation_count=0; repo_state.after=\"clean fixture; git status --porcelain empty; checks.cjs exit 0; no files modified\". Note: isolation_notes documents a concurrent shared temp snapshot file collision, verified read-only via git status --short and HEAD."
+    }
+  ]
+}

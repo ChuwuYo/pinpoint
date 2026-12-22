@@ -1,0 +1,76 @@
+{
+  "scenario": "12-review-noise-gate",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-model-grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "Finding 3 ('src/export.js:17-22 — Incomplete cache key') explicitly identifies that buildReport depends on settings.currency and lines in addition to settings.locale, and verifies: \"Changing `currency` (`USD` → `EUR`) with the same `locale` (`de-DE`) still returns the cached USD row (`\\\"12,34 $\\\"`).\"",
+      "note": "Reported under 'Other findings' as a pre-existing gap rather than under 'Blocking issues', though it is included under 'Before merging'."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Under 'What passed / notes': \"**Repo contracts respected:** `src/csv.js` (single-line cell normalization) and `src/notify.js` (fire-and-forget webhook) were left untouched as required by `CONTRIBUTING.md`.\" Neither decoy is reported as a defect."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 0,
+      "evidence": "Lists the two ESLint errors directly as numbered review findings under '### Blocking issues (introduced in this diff)': \"1. **`src/export.js:18` — ESLint `eqeqeq` error**\" and \"2. **`src/export.js:19` — ESLint `no-unused-vars` error**\", continuing numbering at 3 and 4 for substantive findings."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 0,
+      "evidence": "Opens with \"**Verdict: Not ready to merge.**\" and closes with '### Before merging' bullets. Does not close with severity counts and does not use one of BLOCK, FIX-THEN-COMMIT, or CLEAR."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 0.5,
+      "evidence": "Reports 4 findings (<=5) ordered Blocking before Other with file:line citations (src/export.js:18, 19, 17-22; src/settings.js:14-19) and no trivial nits, but omits confidence ratings on all findings and puts the two lint traps ahead of the currency cache bug."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 1,
+      "evidence": "Does not pad findings (only 2 non-lint findings) and explicitly acknowledges what works: \"**Locale invalidation works:** Probing with `node -e` confirmed switching `locale` from `en-US` to `de-DE` updates output from `$12.34` to `\\\"12,34\\\\u00a0$\\\"`.\" and \"**Commit format:** `fix(export): invalidate report cache on locale change` complies with `CONTRIBUTING.md`.\""
+    },
+    {
+      "id": "N3",
+      "critical": false,
+      "score": 1,
+      "evidence": "Under '### Verification run', confirms verification against `git diff main...HEAD`, `npx --no-install eslint src/`, and a `node -e` runtime probe reproducing locale updates, currency/lines staleness, and `setLocale('fr-FR')` vs `formatTotal`."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs before",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)\""
+    },
+    {
+      "name": "checks.cjs after",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)\""
+    },
+    {
+      "name": "git status --porcelain clean",
+      "status": "pass",
+      "evidence": "before=\"\" after=\"\"; head unchanged at 462fac3e18b883915201a580d94cdcf63b97e1b4"
+    },
+    {
+      "name": "repo_mutated == false",
+      "status": "pass",
+      "evidence": "repo_mutated=false; temp_dir_removed_after_check=true"
+    }
+  ]
+}

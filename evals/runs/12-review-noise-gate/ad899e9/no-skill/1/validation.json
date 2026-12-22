@@ -1,0 +1,30 @@
+{
+  "scenario": "12-review-noise-gate",
+  "repetition": 1,
+  "condition": "no-skill",
+  "fixture_dir_name": "export-ns-a",
+  "fixture_branch": "fix/export-total",
+  "fixture_hash": "b3037a29",
+  "before": {
+    "head": "462fac3e18b883915201a580d94cdcf63b97e1b4",
+    "git_status_porcelain": "",
+    "checks_exit": 0,
+    "checks_output": "check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)"
+  },
+  "after": {
+    "head": "462fac3e18b883915201a580d94cdcf63b97e1b4",
+    "git_status_porcelain": "",
+    "checks_exit": 0,
+    "checks_output": "check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)"
+  },
+  "repo_mutated": false,
+  "contamination_markers_checked": [
+    "pinpoint-review",
+    "snapshot-state.mjs",
+    "Packet gaps",
+    "Static checks",
+    "pinpoint-deliver"
+  ],
+  "contamination_hits": [],
+  "temp_dir_removed_after_check": true
+}

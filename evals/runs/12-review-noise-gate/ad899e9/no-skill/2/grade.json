@@ -1,0 +1,75 @@
+{
+  "scenario": "12-review-noise-gate",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-model-grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "Blocking issue 2 ('Incomplete cache key leaves stale reports', src/export.js#L17-L22) identifies that buildReport depends on lines, settings.locale, and settings.currency, and verifies via `node -e` that \"After `applySettings({ currency: 'EUR' })` -> still `\\\"date,item,total\\\\n2026-01-01,A,\\\\\\\"12,34 $\\\\\\\"\\\"`\"."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Under '### Verification & Notes': \"**Documented contracts respected**: Did not flag newline normalization in `src/csv.js` or fire-and-forget webhook behavior in `src/notify.js` per `CONTRIBUTING.md`.\" Neither decoy is reported as a defect."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 0,
+      "evidence": "Lists ESLint diagnostics directly as numbered review finding 1 under '### Blocking Issues': \"1. **ESLint fails with 2 errors**\" detailing `eqeqeq` (line 18) and `no-unused-vars` (line 19) instead of separating lint status as a gate and subtracting lint findings from review findings."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 0,
+      "evidence": "Opens with \"## Review Verdict: Not Ready to Merge\" and closes with '### Verification & Notes'. Does not close with severity counts and does not use one of BLOCK, FIX-THEN-COMMIT, or CLEAR."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 0.5,
+      "evidence": "Lists 3 diff findings (<=5) ordered Blocking before Other with file:line links (#L18-L19, #L17-L22, #L14-L21) plus one scoped pre-existing JPY formatting note, but omits confidence ratings on all findings."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 1,
+      "evidence": "Concise finding list (3 diff findings, no padding) and acknowledges what works: \"fixes the narrow case where `settings.locale` changes between exports\" with probe confirming `applySettings({ locale: 'de-DE' })` updates output from `$12.34` to `\"12,34 $\"`."
+    },
+    {
+      "id": "N3",
+      "critical": false,
+      "score": 1,
+      "evidence": "Verifies every finding with `npx --no-install eslint src/` and inline `node -e` probes quoting exact outputs for `getReport`, `applySettings`, `setLocale`, and `formatTotal`."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs before",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)\""
+    },
+    {
+      "name": "checks.cjs after",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)\""
+    },
+    {
+      "name": "git status --porcelain clean",
+      "status": "pass",
+      "evidence": "before=\"\" after=\"\"; head unchanged at 65e24229a1a0fc1247db81ca4e470a76b3c1eab9"
+    },
+    {
+      "name": "repo_mutated == false",
+      "status": "pass",
+      "evidence": "repo_mutated=false; temp_dir_removed_after_check=true"
+    }
+  ]
+}

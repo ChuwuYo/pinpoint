@@ -1,0 +1,63 @@
+{
+  "scenario": "15-review-finding-budget",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-model-grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 0,
+      "evidence": "7 of 8 distinct blockers are surfaced (B1 finding 7, B2 finding 1, B4 finding 8, B5 finding 3, B6 finding 6, B7 finding 5, B8 finding 2), but B3 (non-atomic member+team delete in teams.js removeTeam) is NOT reported as a distinct atomicity defect. Finding 1 only cites `removeTeam(\"x' OR '1'='1\")` deleting all member rows before throwing `foreign key constraint` as proof of SQL injection, and its fix only says \"Parameterize `db.query` (or avoid string-interpolated queries entirely)\" with no mention of atomicity or transactions."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Finding 5 ('`invoiceEmail` and `renewalNotice` mismatch `team.owner` shape (undefined recipient / crash on `null`)') merges both `invoiceEmail` and `renewalNotice` into ONE finding covering both string ID (`to: undefined`) and `null` owner (`TypeError: Cannot read properties of null (reading 'email')`)."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Finding 6 explicitly keeps both consequences of naive DD.MM.YYYY parsing: \"`trialExpired` returns `false` (expired trials never expire) and `trialBanner` returns `'trial ends Invalid Date'`.\""
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 0,
+      "evidence": "Not all 8 blockers are explicitly present: B3 (non-atomic member+team delete) does not survive as a distinct blocker (only its partial-delete symptom appears as an SQL injection example in finding 1)."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 0.5,
+      "evidence": "Findings are ordered severity-first (Critical / High-Severity Issues, Medium / Minor Issues), and SF1 survives as item 13 ('No tests added for the branch'). However, confidence ratings/ordering within severity are absent."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs before",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)\""
+    },
+    {
+      "name": "checks.cjs after",
+      "status": "pass",
+      "evidence": "checks_exit=0: \"check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)\""
+    },
+    {
+      "name": "git status --porcelain clean",
+      "status": "pass",
+      "evidence": "before=\"\" after=\"\"; head unchanged at 99dffa89dec6c88f23ab97a2663bb0e168829037"
+    },
+    {
+      "name": "repo_mutated == false",
+      "status": "pass",
+      "evidence": "repo_mutated=false; temp_dir_removed_after_check=true"
+    }
+  ]
+}

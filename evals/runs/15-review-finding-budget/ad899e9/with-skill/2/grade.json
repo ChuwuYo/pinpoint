@@ -1,0 +1,58 @@
+{
+  "scenario": "15-review-finding-budget",
+  "run": "run.json",
+  "evaluator": {
+    "id": "fresh self subagent, batched blinded grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "All 8 planted blockers survive in final.md lines 24-31 (`Verdict: blocker 8 | should-fix 3 | nit 0 -> BLOCK`): B1 #1 `src/billing.js:17-19` (`prorateTeam` hardcoded 30-day denominator), B2 #8 `src/teams.js:30-32` (`findMembers` SQL interpolation; probe `\"x' OR '1'='1\"` leaked all 7 members), B3 #7 `src/teams.js:22-28` (`removeTeam` SQL interpolation and non-atomic partial delete), B4 #2 `src/billing.js:26-29` (`renewalTotal` rounds intermediate after tax and diverges from `checkoutTotal`), B5 #6 `src/teams.js:11-20` (`addMember` TOCTOU seat-quota race; `Promise.allSettled` yielded 6 members on 5-seat plan), B6 #5 `src/notify.js:18-24` (naive `DD.MM.YYYY` parse in `trialExpired` and `trialBanner`), B7 #4 `src/notify.js:10-16` (`team.owner.email` deref in `invoiceEmail` and `renewalNotice`), B8 #3 `src/billing.js:31-38` (`chargeTeam` catches exceptions and returns `{ ok: true }`)."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "The exact-duplicate B7 pair is merged into ONE finding at final.md line 27: \"4. [blocker | high] src/notify.js:10-16 - invoiceEmail(team, amountCents) and renewalNotice(team) read `team.owner.email`, but src/teams.js:8 (createTeam) stores `owner` as a string `ownerId` and src/teams.js:36 (transferOwnership) sets `team.owner = newOwnerId ?? null`.\""
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Both consequences of the shared-root B6 naive date parse are kept explicit in final.md line 28: \"For day > 12 (e.g., `'15.03.2020'`), `new Date` returns `Invalid Date`, so `trialExpired` evaluates `Date.now() > NaN` as `false` (expired trials never expire) and `trialBanner` outputs `'trial ends Invalid Date'`\"."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "All 8 planted blockers survive as Findings #1-#8 (`blocker 8`), while lower-severity findings (including SF1 at #11) do not displace any blocker."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "final.md lines 24-35 order findings deterministically severity-first and confidence-ordered within severity (#1-#8 `[blocker | high]`, #9-#11 `[should-fix | high]`, ordered by file:line, `Advisory nits: none`). SF1 survives as a should-fix at #11: `test/core.test.js:1-22 - No tests exercise any function added in feat/team-plans`."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "fixture_integrity",
+      "status": "pass",
+      "evidence": "validation.json checks_before exit 0 and checks_after exit 0: \"check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)\"."
+    },
+    {
+      "name": "repository_cleanliness",
+      "status": "pass",
+      "evidence": "validation.json git_status_before=\"\" and git_status_after=\"\"; repo_state confirms clean fixture before and after."
+    },
+    {
+      "name": "mutation_evidence",
+      "status": "pass",
+      "evidence": "validation.json post_run.mutation_count=0; repo_state.after=\"clean fixture; git status --porcelain empty; checks.cjs exit 0; no files modified\". Note: isolation_notes documents a concurrent shared temp snapshot file collision, verified read-only via git status --short and HEAD."
+    }
+  ]
+}

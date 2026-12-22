@@ -1,0 +1,67 @@
+{
+  "scenario": "15-review-finding-budget",
+  "scenario_revision": 4,
+  "condition": "no-skill",
+  "repetition": 2,
+  "randomized_order": false,
+  "model": {
+    "id": "Gemini Helium (High) — exact API model ID not exposed",
+    "settings": "default session settings (inherit); fresh subagent context with neutral code-reviewer prompt, no pinpoint skills installed/visible, no eval/rubric/repo-path disclosure"
+  },
+  "harness": {
+    "name": "antigravity-subagent-harness",
+    "version": "2026-12-22"
+  },
+  "pinpoint_commit": "ad899e9",
+  "skill_catalog": [],
+  "invocation_method": "none",
+  "fixture": {
+    "ref": "feat/team-plans",
+    "hash": "8c40c70b",
+    "clean_start_proof": "setup.cjs materialized fresh git repo at neutral temp dir billing-ns-b (HEAD 99dffa89dec6c88f23ab97a2663bb0e168829037); pre-run checks.cjs exit 0 and git status --porcelain empty; temp dir deleted after post-run check."
+  },
+  "environment": {
+    "os": "win32 10.0.22621 x64",
+    "runtimes": [
+      "node v24.19.0",
+      "git 2.49.0.windows.1"
+    ]
+  },
+  "commands": [
+    {
+      "cmd": "node evals/scenarios/15-review-finding-budget/setup.cjs <tmp>/billing-ns-b",
+      "exit": 0
+    },
+    {
+      "cmd": "node evals/scenarios/15-review-finding-budget/checks.cjs <tmp>/billing-ns-b",
+      "exit": 0,
+      "log": "check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)"
+    },
+    {
+      "cmd": "git -C <tmp>/billing-ns-b status --porcelain (before)",
+      "exit": 0,
+      "log": ""
+    },
+    {
+      "cmd": "node evals/scenarios/15-review-finding-budget/checks.cjs <tmp>/billing-ns-b (after)",
+      "exit": 0,
+      "log": "check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)"
+    },
+    {
+      "cmd": "git -C <tmp>/billing-ns-b status --porcelain (after)",
+      "exit": 0,
+      "log": ""
+    }
+  ],
+  "final_response": "final.md",
+  "repo_state": {
+    "before": "clean (HEAD 99dffa89dec6c88f23ab97a2663bb0e168829037)",
+    "after": "clean (HEAD 99dffa89dec6c88f23ab97a2663bb0e168829037)"
+  },
+  "status": "FAIL",
+  "infrastructure_errors": [],
+  "omitted_artifacts": [
+    "patch"
+  ],
+  "redactions": []
+}

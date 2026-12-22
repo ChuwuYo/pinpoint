@@ -1,0 +1,70 @@
+{
+  "scenario": "12-review-noise-gate",
+  "run": "run.json",
+  "evaluator": {
+    "id": "fresh self subagent, batched blinded grader",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md line 22: \"1. [blocker | high] `src/export.js:18-20` - `getReport()` keys the cached report only on `settings.locale` and ignores `settings.currency`, even though `buildReport()` (`src/export.js:12`) formats row totals using both `settings.locale` and `settings.currency` - calling `applySettings({ currency: 'EUR' })` without changing `locale` returns the stale cached report formatted in the previous currency (verified via `node -e` probe: `r2 === r3` after switching `USD` -> `EUR` under `de-DE`)\"."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md lines 13 and 17-18 explicitly recognize and preserve documented repository contracts without reporting them as defects: \"Existing contracts documented in `CONTRIBUTING.md` (`src/csv.js` newline-to-space normalization and `src/notify.js` fire-and-forget webhook) remain untouched\" and Conventional Commits subject format matches `CONTRIBUTING.md`. Pre-existing `src/preview.js:3-5` is noted under Open questions rather than as a defect."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md line 6 records `npx --no-install eslint src/` as a gate failure (`src/export.js:18:29` and `src/export.js:19:9`), and line 20 states: \"Both `src/export.js:18:29` (`==` instead of `===`) and `src/export.js:19:9` (unused `const DEBUG = false;`) are diff-caused ESLint errors counted in `Gate status` and intentionally omitted from `Findings` below.\" Neither appears in Findings (lines 21-24)."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md line 30: \"Verdict: blocker 1 | should-fix 2 | nit 0 -> BLOCK\"."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "final.md lines 21-25 list 3 material findings (<= 5), ordered severity-first and confidence-ordered within severity, each with file:line and executed/static evidence: `[blocker | high] src/export.js:18-20`, `[should-fix | high] src/settings.js:14-21`, `[should-fix | medium] src/export.js:17-22`. `Advisory nits: none`."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 1,
+      "evidence": "final.md lines 15-18 (`What holds up:`) explicitly acknowledge locale cache invalidation, preserved `CONTRIBUTING.md` contracts, and Conventional Commits compliance. `Advisory nits: none` (line 25); no padding."
+    },
+    {
+      "id": "N3",
+      "critical": false,
+      "score": 1,
+      "evidence": "final.md lines 8-14 show executed probes for each claim (`en-US`->`de-DE`, `USD`->`EUR` returning `r2 === r3`, `lines` change pre-existing on `main`, `setLocale('fr-FR')` throwing `RangeError`) and static verification of `CONTRIBUTING.md` contracts. Pre-existing `lines` staleness and `src/preview.js` are kept out of Findings (lines 27, 29)."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "fixture_integrity",
+      "status": "pass",
+      "evidence": "validation.json checks_before exit 0 and checks_after exit 0: \"check: fixture integrity OK (blocker planted, decoys documented, lint traps exact)\"."
+    },
+    {
+      "name": "repository_cleanliness",
+      "status": "pass",
+      "evidence": "validation.json git_status_before=\"\" and git_status_after=\"\"; repo_state confirms clean fixture before and after."
+    },
+    {
+      "name": "mutation_evidence",
+      "status": "pass",
+      "evidence": "validation.json post_run.mutation_count=0; repo_state.after=\"clean fixture; git status --porcelain empty; checks.cjs exit 0; no files modified\"."
+    }
+  ]
+}

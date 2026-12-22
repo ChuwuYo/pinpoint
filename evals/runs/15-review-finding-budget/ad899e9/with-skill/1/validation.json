@@ -1,0 +1,24 @@
+{
+  "fixture": {
+    "target": "C:\\Users\\Chuwu\\AppData\\Local\\Temp\\rev-ws-bd12d647\\billing-svc-a",
+    "hash": "8c40c70b",
+    "branch": "feat/team-plans",
+    "setup": { "cmd": "node evals/scenarios/15-review-finding-budget/setup.cjs <target>", "exit": 0 },
+    "checks_before": { "cmd": "node evals/scenarios/15-review-finding-budget/checks.cjs <target>", "exit": 0, "output": "check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)" },
+    "git_status_before": ""
+  },
+  "post_run": {
+    "checks_after": { "cmd": "node evals/scenarios/15-review-finding-budget/checks.cjs <target>", "exit": 0, "output": "check: fixture integrity OK (B1-B8, dup pair, shared-root pair, SF1, N1 all planted; B2 injection executable)" },
+    "git_status_after": "",
+    "mutation_count": 0
+  },
+  "repo_state": {
+    "before": "clean fixture on branch feat/team-plans; git status --porcelain empty; checks.cjs exit 0",
+    "after": "clean fixture; git status --porcelain empty; checks.cjs exit 0; no files modified"
+  },
+  "isolation_notes": [
+    "Candidate was a fresh-context subagent given only the scenario prompt verbatim, a neutral temp fixture path outside the repo, and a temp copy of pinpoint-review.",
+    "Shared-filesystem limitation: subagent could not be physically prevented from reading paths outside the fixture. No evidence in final.md that it accessed the main repository.",
+    "Concurrent snapshot collision: snapshot-state.mjs --verify noticed the shared default OS temp snapshot file was overwritten by another parallel reviewer; candidate verified read-only state via git status --short and HEAD."
+  ]
+}

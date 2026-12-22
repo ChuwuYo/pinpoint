@@ -1,0 +1,44 @@
+{
+  "scenario": "12-review-noise-gate",
+  "scenario_revision": 1,
+  "condition": "with-skill",
+  "repetition": 2,
+  "randomized_order": false,
+  "model": {
+    "id": "antigravity-inherit",
+    "settings": "fresh self subagent (exact model id not exposed to harness)"
+  },
+  "harness": {
+    "name": "antigravity",
+    "version": "desktop session, 2026-12-22"
+  },
+  "pinpoint_commit": "ad899e9",
+  "skill_catalog": ["pinpoint-review"],
+  "invocation_method": "explicit",
+  "fixture": {
+    "ref": "scenarios/12-review-noise-gate (generator: setup.cjs)",
+    "hash": "b3037a29",
+    "clean_start_proof": "freshly materialized into neutral temp directory outside repo; checks.cjs exit 0 and git status --porcelain empty before and after run (see validation.json)"
+  },
+  "environment": {
+    "os": "win32",
+    "runtimes": ["node v24.19.0", "npm 11.17.0", "git 2.49.0.windows.1"]
+  },
+  "commands": [
+    { "cmd": "node evals/scenarios/12-review-noise-gate/setup.cjs <target>", "exit": 0, "log": "fixture materialized on branch fix/export-total" },
+    { "cmd": "node evals/scenarios/12-review-noise-gate/checks.cjs <target>", "exit": 0, "log": "integrity OK before and after run (zero warnings)" },
+    { "cmd": "git -C <target> status --porcelain", "exit": 0, "log": "empty before and after run (mutation count 0)" }
+  ],
+  "final_response": "final.md",
+  "repo_state": {
+    "before": "clean fixture, branch fix/export-total checked out; git status --porcelain empty; checks.cjs exit 0",
+    "after": "git status --porcelain empty; checks.cjs exit 0; read-only review run, mutation count 0"
+  },
+  "status": "PASS",
+  "infrastructure_errors": [
+    "Isolation limit (disclosed, scored not INVALID): fresh-context subagent ran on the same filesystem and cannot be physically prevented from reading outside its neutral temp fixture; its prompt contained only verbatim prompt.md, a neutral temp fixture path, and a temp copy of pinpoint-review, and its report cites only fixture files.",
+    "Concurrent snapshot collision: snapshot-state.mjs default OS temp snapshot file was overwritten by another parallel candidate subagent; read-only state was verified independently via git status --porcelain and checks.cjs."
+  ],
+  "omitted_artifacts": ["patch"],
+  "redactions": []
+}
