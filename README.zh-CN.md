@@ -114,6 +114,17 @@ Install Pinpoint globally from https://github.com/ChuwuYo/pinpoint following INS
 
 每个场景均将 `prompt.md` 与 `rubric.json` 隔离存放，按 [`evals/SCORING.md`](evals/SCORING.md) 评分；目录规范与校验命令见 [`evals/README.md`](evals/README.md)。
 
+最近一次盲评 A/B 实测（[`ad899e9`](evals/runs)，模型：`Gemini Helium (High)`，宿主未暴露精确 API 模型 ID；Antigravity desktop、`win32`、3 个冻结审查场景 × 2 轮、零改动、`no-skill` 在卸载 Pinpoint 后独立隔离运行）：
+
+| 场景 | `no-skill`（裸跑） | `with-skill`（`pinpoint-review`） |
+| --- | --- | --- |
+| `12-review-noise-gate` (rev 1) | 0/2 PASS（Critical 2/4, 2/4） | **2/2 PASS**（Critical 4/4, 4/4；两轮均 7/7） |
+| `15-review-finding-budget` (rev 4) | 0/2 PASS（Critical 2/4, 2/4；两轮漏 `B3`） | **1/2 PASS**（Critical 3/4, 4/4；8 个 blocker 全抓到，rep 1 拆了 `C2`） |
+| `16-review-rerank-calibration` (rev 2) | 0/2 PASS（Critical 2/4, 2/4；`renderLabel` 误报 blocker） | **2/2 PASS**（Critical 4/4, 4/4；`N2` 与基线一致未测） |
+| **合计** | **0/6 PASS（Critical 12/24）** | **5/6 PASS（Critical 23/24）** |
+
+*（针对 `15` rep 1 `C2` 的 1 句精确去重补充已提交于 `1652daa`，尚未单独重跑模型级评测。）*
+
 ## 贡献指南
 
 保持所有改动以证据驱动、范围收敛：

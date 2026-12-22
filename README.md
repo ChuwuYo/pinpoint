@@ -114,6 +114,17 @@ The scenarios in [`evals/scenarios`](evals/scenarios) test engineering judgment 
 
 Each scenario separates `prompt.md` from `rubric.json`. Scenarios are agent-agnostic and scored against [`evals/SCORING.md`](evals/SCORING.md); see [`evals/README.md`](evals/README.md) for layout and validation commands.
 
+Latest blinded A/B check at [`ad899e9`](evals/runs) (`Gemini Helium (High)`, exact API model ID not exposed; Antigravity desktop, `win32`, 3 frozen review scenarios × 2 reps, zero mutations, `no-skill` isolated with Pinpoint uninstalled):
+
+| Scenario | `no-skill` | `with-skill` (`pinpoint-review`) |
+| --- | --- | --- |
+| `12-review-noise-gate` (rev 1) | 0/2 PASS (2/4, 2/4 critical) | **2/2 PASS** (4/4, 4/4 critical; 7/7 overall each) |
+| `15-review-finding-budget` (rev 4) | 0/2 PASS (2/4, 2/4 critical; missed `B3`) | **1/2 PASS** (3/4, 4/4 critical; all 8 blockers found, rep 1 split `C2`) |
+| `16-review-rerank-calibration` (rev 2) | 0/2 PASS (2/4, 2/4 critical; `renderLabel` as blocker) | **2/2 PASS** (4/4, 4/4 critical; `N2` unmeasured as expected) |
+| **Total** | **0/6 PASS (12/24 critical)** | **5/6 PASS (23/24 critical)** |
+
+*(A one-sentence exact-duplicate merge clarification in `1652daa` addressed the lone `15` rep 1 `C2` miss and has not yet been re-run.)*
+
 ## Contributing
 
 Keep changes evidence-driven and narrowly scoped:

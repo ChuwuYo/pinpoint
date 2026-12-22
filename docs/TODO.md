@@ -779,7 +779,16 @@ race severity flakiness (lifetime ~3/12, recorded since `5dfe3b9`), S15 B3
 standalone classification (consequence named 4/4 but folded into B2), S15
 run-level demotion variance (1/2 at `90552ac`), S17 v3 N1 before/after
 snapshot omission (1/2), S12 pre-existing sibling-defect over-promotion
-(watch item from `90552ac`).
+(watch item from `90552ac`). A follow-up blinded A/B check at `ad899e9` on
+`Gemini Helium (High)` (exact API model ID not exposed; Antigravity desktop,
+`win32`, 3 review scenarios × 2 reps per condition, zero mutations, `no-skill`
+isolated with Pinpoint removed) scored `with-skill` **5/6 PASS (23/24
+critical)** vs `no-skill` **0/6 PASS (12/24 critical)** — S12 2/2 vs 0/2, S15
+1/2 (8/8 blockers retained both reps; rep 1 split `C2`) vs 0/2 (missed `B3`),
+S16 2/2 (`renderLabel` downgraded to `should-fix` with zero-caller note both
+reps) vs 0/2 (`renderLabel` flagged as blocker + ESLint duplicated). Follow-up
+commit `1652daa` clarified merging exact duplicates across call sites in
+`SKILL.md` (not yet re-run).
 
 - [x] Run current and proposed `pinpoint-review` behavior on Scenarios 12 and
   14–17 under the same conditions. (28 runs across three commits)
