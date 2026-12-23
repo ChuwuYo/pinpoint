@@ -30,7 +30,7 @@ Run this stage when the request involves commit messages, staging, commit splitt
 From the target repository directory, run `node <skill-dir>/scripts/inspect-commit-state.mjs` ([scripts/inspect-commit-state.mjs](scripts/inspect-commit-state.mjs), when Node.js is available) or the equivalent `git` commands to inspect worktree state and detect active commit-validator configs:
 
 1. **Establish the commit contract:** If a validator or hook checks commit messages, read its config first. Treat its rejection output as authoritative—do not guess variants or bypass it. Otherwise derive format, scopes, language, body style, and trailers from recent commits. Repo rules outrank this Skill.
-2. **Isolate scope:** Keep one coherent purpose per commit. Keep regression tests with the fix unless repo convention splits them. Include lockfiles, migrations, or generated files only when required. Exclude unrelated formatting, local artifacts, secrets (`.env`, keys, tokens), and unrelated edits.
+2. **Isolate scope:** Keep one coherent purpose per commit. Keep regression tests with the implementation they protect unless repo convention splits them. Include lockfiles, migrations, or generated files only when required. Exclude unrelated formatting, local artifacts, secrets (`.env`, keys, tokens), and unrelated edits.
 3. **Draft the message:** Follow repo convention first. For Conventional Commits (`<type>(<scope>): <imperative summary>`), pick type and scope from the semantic change, not filenames. Keep the subject concise with no trailing period. Add a body only for *why* or preserved behavior. Omit AI attribution unless required. Never claim unverified tests, platforms, or behavior.
    - **Bad:** `fix: update export.js and csv.js`
    - **Good:** `fix(export): handle empty cells without crashing CSV serialization`
@@ -47,7 +47,7 @@ Run this stage when the request involves PR titles/bodies, fork or branch synchr
 
 From the target repository directory, run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topology.mjs](scripts/inspect-pr-topology.mjs), when Node.js is available) or the equivalent `git` commands to verify branch, remotes, PR templates, and base:
 
-1. **Establish publication state:** Read the contribution guide, PR template, reviewer feedback, and linked issue. Identify the authoritative base and contributor remote from `git remote -v` (never assume `origin/main`). Fetch current refs when online and inspect every commit and the full diff against the base. Preserve newer remote reviewer commits—never force-push stale history over them. Rebase or merge base drift only when explicitly authorized.
+1. **Establish publication state:** Read the contribution guide, PR template, reviewer feedback, and linked issue. Identify the authoritative base and contributor remote from `git remote -v` (never assume `origin/main`). Fetch current refs when online and inspect every commit and the full diff against the base. Preserve newer remote reviewer/automation commits—never force-push stale history over them. Rebase or merge base drift only when explicitly authorized.
 2. **Write title and evidence-backed body:** Follow repo title conventions, describing semantic behavior instead of filenames. Omit closing syntax from titles unless required. Adapt the body to the PR template and change size, dropping empty ceremonial sections:
 
 ```md

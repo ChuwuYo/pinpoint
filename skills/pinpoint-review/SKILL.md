@@ -58,7 +58,7 @@ Challenge the change along each axis the diff can actually reach; exclude unreac
 6. **Test quality:** Check whether each new or changed test would fail if the code were broken, or merely imitates the implementation. Flag missing executed tests on high-risk boundaries (auth, security, persistence, destructive ops, external protocols, concurrency invariants).
 7. **Claims vs. evidence:** Review proof before trusting code. Flag completion, preservation, performance, or coverage claims not backed by the real runtime path (not a mock, stub, or bypassed boundary).
 
-**Risk-based depth:** When the harness supports subagents and the diff touches high-risk boundaries (security, auth, persistence, destructive ops, external protocols) or multiple modules needing deep reading, spawn up to **3** fresh-context, read-only reviewers grouped by lane (see [references/reviewer-brief.md](references/reviewer-brief.md)): **Design & intent** (Axes 1, 2, 4), **Runtime risk** (Axes 3, 5), and **Verification & proof** (Axes 6, 7). Omit any lane with no reachable axes. Otherwise review locally in single-reviewer mode and disclose it.
+**Risk-based depth:** When the harness supports subagents and the diff touches high-risk boundaries (security, auth, persistence, destructive ops, external protocols) or multiple modules needing deep reading, spawn up to **3** fresh-context, read-only reviewers grouped by lane (see [references/reviewer-brief.md](references/reviewer-brief.md)): **Design & intent** (Axes 1, 2, 4), **Runtime risk** (Axes 3, 5), and **Verification & proof** (Axes 6, 7). Omit any lane with no reachable axes, and still report `Mode: independent-axis`. Otherwise review locally in single-reviewer mode and disclose it.
 
 ## 4. Aggregate, Score, and Enforce the Noise Budget
 
@@ -79,7 +79,7 @@ Assign severity strictly by consequence (read [references/severity-and-rerank.md
   - An exported sink with no in-repo caller is not a reachable `blocker`, even if a direct-call probe reproduces it. Cap it at `should-fix` and state the missing in-repo caller explicitly.
   - Pre-existing limitations on an orthogonal input dimension that existed identically on the base ref and lie outside the change's claimed transition go in `Open questions`, not `blocker` (unless the diff introduced or worsened them).
 - **should-fix:** a real consequence with bounded blast radius outside the claimed contract (wrong failure handling, test gap on the claimed mechanism, unjustified architectural divergence).
-- **nit:** a diff-introduced improvement with concrete impact and no behavioral bug (e.g., dead branch, unused helper, duplicate logic, clearer error message on a touched failure path). Omit anything without concrete impact.
+- **nit:** a diff-introduced improvement with concrete impact and no behavioral bug (e.g., dead branch, unused helper, partial-migration duplicate, logic duplicating an existing or diff-added helper, or clearer error message on a touched failure path). Escalate to `should-fix` or `blocker` only when the split causes divergent behavior or misses an in-contract bug. Omit anything without concrete impact.
 
 Confidence (`high`, `medium`, `low`) carries uncertainty; never lower a finding's severity to express doubt about blast radius or intent. Sort surviving findings deterministically before numbering: `(blocker > should-fix)` first, then `(high > medium > low)`, then `file:line`.
 

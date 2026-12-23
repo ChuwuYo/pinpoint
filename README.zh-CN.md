@@ -75,7 +75,7 @@ Install Pinpoint globally from https://github.com/ChuwuYo/pinpoint following INS
 | `pinpoint-review` | 对 diff、分支或 PR 执行只读对抗性审查：按关注轴并行质询、评分重排与噪音预算控制 | 只读 |
 | `pinpoint-deliver` | 两阶段严格授权的 Git 交付：检查暂存/分支拓扑，起草提交信息与 PR 说明，并在明确授权后提交、推送或创建 PR | 交付 |
 
-当安装了 `pinpoint-review` 时，`pinpoint` 会在审查关口自动加载它（根据风险等级与当前环境支持情况，自动在并行多轴子 Agent 与单审查者模式间切换）。将审查与交付拆分为独立 Skill，可以避免无关规则污染日常上下文。
+当安装了 `pinpoint-review` 时，`pinpoint` 会在审查关口自动加载它（根据风险等级与当前环境支持情况，自动在最多 3 组并行子 Agent 与单审查者模式间切换）。将审查与交付拆分为独立 Skill，可以避免无关规则污染日常上下文。
 
 ### 三层渐进式披露架构
 

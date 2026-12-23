@@ -106,7 +106,7 @@ After validation, inspect `git diff` and strip debug logs, narration comments, o
   - Use a fresh subagent for high-risk or multi-module changes.
   - For bounded low-risk changes, run single-reviewer inline mode, verify repo state is unchanged before/after, and disclose self-review.
 - Verify every finding independently. Fix confirmed `blocker`, `should-fix`, and diff-caused `nit` findings; reject false positives with evidence.
-- Cap automated fix-and-re-review cycles at 3 for `blocker` and `should-fix` changes; do not re-run review solely for `nit` fixes. If the same `blocker` or disputed finding persists, stop patching and escalate to the user with the conflicting evidence.
+- Cap automated fix-and-re-review cycles at 3 for `blocker` and `should-fix` changes; do not re-run review solely for `nit` fixes (still re-run targeted checks after the edit). If the same `blocker` or disputed finding persists, stop patching and escalate to the user with the conflicting evidence.
 
 **Deliberate handoff:** stop after implementation, validation, and review unless delivery was explicitly requested. Use `pinpoint-deliver` for commits, pushes, or PRs.
 
