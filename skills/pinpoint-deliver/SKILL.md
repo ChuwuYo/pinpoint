@@ -29,9 +29,9 @@ Run this stage when the request involves commit messages, staging, commit splitt
 
 From the target repository directory, run `node <skill-dir>/scripts/inspect-commit-state.mjs` ([scripts/inspect-commit-state.mjs](scripts/inspect-commit-state.mjs), when Node.js is available) or the equivalent `git` commands to inspect worktree state and detect active commit-validator configs:
 
-1. **Establish the commit contract:** when a validator or hook validates commit messages, read its active configuration first and treat its rejection output as the source of truth rather than retrying variants or bypassing it. Otherwise derive format, scopes, language, body style, and trailers from recent commits. Repository rules outrank this Skill.
-2. **Isolate scope:** keep one coherent behavior or maintenance purpose per commit. Keep regression tests with the implementation they protect unless repository convention splits them. Include lockfiles, migrations, or generated files only when required by the same change; exclude unrelated formatting, local artifacts, secrets (`.env`, keys, tokens), and unrelated user edits.
-3. **Draft the message:** follow repository convention first. For Conventional Commits (`<type>(<scope>): <imperative summary>`), choose type and scope from the semantic change rather than filenames, keep the subject concise with no trailing period, and add a body only to explain *why* or preserved behavior. Omit AI attribution unless explicitly required. Never claim unverified tests, platforms, or behavior.
+1. **Establish the commit contract:** If a validator or hook checks commit messages, read its config first. Treat its rejection output as authoritative—do not guess variants or bypass it. Otherwise derive format, scopes, language, body style, and trailers from recent commits. Repo rules outrank this Skill.
+2. **Isolate scope:** Keep one coherent purpose per commit. Keep regression tests with the fix unless repo convention splits them. Include lockfiles, migrations, or generated files only when required. Exclude unrelated formatting, local artifacts, secrets (`.env`, keys, tokens), and unrelated edits.
+3. **Draft the message:** Follow repo convention first. For Conventional Commits (`<type>(<scope>): <imperative summary>`), pick type and scope from the semantic change, not filenames. Keep the subject concise with no trailing period. Add a body only for *why* or preserved behavior. Omit AI attribution unless required. Never claim unverified tests, platforms, or behavior.
    - **Bad:** `fix: update export.js and csv.js`
    - **Good:** `fix(export): handle empty cells without crashing CSV serialization`
 4. **Commit safely (only when explicitly authorized):**
@@ -47,8 +47,8 @@ Run this stage when the request involves PR titles/bodies, fork or branch synchr
 
 From the target repository directory, run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topology.mjs](scripts/inspect-pr-topology.mjs), when Node.js is available) or the equivalent `git` commands to verify branch, remotes, PR templates, and base:
 
-1. **Establish publication state:** read the contribution guide, PR template, reviewer feedback, and linked issue. Identify the authoritative base and contributor remote from actual `git remote -v` config (do not blindly assume `origin/main`). Fetch current refs when online and inspect every commit and the complete diff against the base. If remote reviewer/automation history updated the branch, preserve it and never force-push stale local history over it; rebase or merge base drift only when explicitly authorized.
-2. **Write title and evidence-backed body:** follow repository title conventions, describing semantic behavior rather than filenames, and omit closing syntax from titles unless required. Adapt the body to the repository PR template and change size, omitting empty ceremonial sections:
+1. **Establish publication state:** Read the contribution guide, PR template, reviewer feedback, and linked issue. Identify the authoritative base and contributor remote from `git remote -v` (never assume `origin/main`). Fetch current refs when online and inspect every commit and the full diff against the base. Preserve newer remote reviewer commits—never force-push stale history over them. Rebase or merge base drift only when explicitly authorized.
+2. **Write title and evidence-backed body:** Follow repo title conventions, describing semantic behavior instead of filenames. Omit closing syntax from titles unless required. Adapt the body to the PR template and change size, dropping empty ceremonial sections:
 
 ```md
 ## Summary
@@ -73,8 +73,12 @@ Explain the concrete runtime mechanism only when non-obvious.
 ```
 
    Include `## Testing` whenever the change touches code/tests or ran checks; never claim unverified platforms, formats, accessibility, or zero impact.
-3. **Publish (only when explicitly authorized):** confirm the exact local branch, contributor remote, remote branch, and target base; push only the intended branch and verify the remote ref; create or update the PR against the authoritative base; verify the resulting PR URL, title, body, linkage, branches, and draft state. Never merge, deploy, tag, or delete branches.
-4. **Respond to review:** verify reviewer claims against current code and contracts before changing code; state clearly what changed, what remained unchanged, and what still needs verification; update the PR body whenever changes alter mechanism, scope, or evidence.
+3. **Publish (only when explicitly authorized):**
+   - Confirm the exact local branch, contributor remote, remote branch, and authoritative base.
+   - Push only the intended branch and verify the remote ref.
+   - Create or update the PR against the authoritative base. Verify its URL, title, body, linkage, branches, and draft state.
+   - Never merge, deploy, tag, or delete branches.
+4. **Respond to review:** Verify reviewer claims against current code and contracts before editing. State what changed, what stayed unchanged, and what still needs verification. Update the PR body whenever changes alter mechanism, scope, or evidence.
 
 ## Gotchas
 

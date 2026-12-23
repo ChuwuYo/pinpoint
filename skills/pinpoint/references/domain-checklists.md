@@ -11,7 +11,7 @@ Check when the traced path touches UI controls, overlays, focus, keyboard naviga
 - **Focus management:** modal/dialog/overlay opens move focus predictably, trap focus only when required, and restore focus to the trigger on close.
 - **Keyboard and native selection:** Escape, Enter, Space, Tab, and arrow keys work without breaking native text selection or OS shortcuts.
 - **Touch and pointer:** hit targets remain reachable without intercepting unrelated gestures.
-- **Exit and state restoration:** closing, canceling, or leaving an in-place transition or overlay restores focus and view state to the true prior context rather than an orphaned intermediate state.
+- **Exit and state restoration:** Closing, canceling, or leaving an in-place transition or overlay restores focus and view state to the prior context, not a stale intermediate state.
 - **Verification limit:** static ARIA or accessibility-tree inspection does not prove VoiceOver, TalkBack, NVDA, or JAWS traversal; report real AT traversal as unverified when unavailable.
 
 ## Language and Content
@@ -31,7 +31,7 @@ Check when the traced path touches storage, sync, caches, queues, migrations, or
 - **Ordering and transactions:** check partial-write failure modes; a mid-operation error must not leave orphaned rows, half-applied updates, or corrupted state.
 - **Idempotency and retries:** repeated delivery or retry must not duplicate records or side effects.
 - **Migrations, reload, and re-entry:** verify behavior on cold reload, schema upgrade, empty state, and corrupted or truncated input.
-- **Suspension, concurrency, and interleaving:** when an operation yields across I/O, locks, queues, callbacks, or async boundaries, verify whether concurrent work can mutate shared or environmental state before resumption; read fresh authoritative state after resumption and test interleaved transitions.
+- **Suspension, concurrency, and interleaving:** When an operation yields across I/O, locks, queues, callbacks, or async boundaries, check whether concurrent work can mutate shared state before resumption. Re-read authoritative state after resumption and test interleaved transitions.
 - **Sync and stale snapshots:** check whether offline/reconnect or event-bus payloads carry stale snapshots that overwrite newer authoritative state.
 
 ## External Protocols and Security
@@ -51,7 +51,7 @@ Check when the traced path touches layout, measurement, positioning, canvas/SVG 
 - **Reflow identity:** verify elements retain stable identity and anchor position across resize, zoom, font load, and dynamic content changes.
 - **Cache dependencies:** geometry caches must key on all inputs they depend on (dimensions, DPR/scale, fonts, writing direction, locale).
 - **Clipping, layering, and hit targets:** verify `z-index`, stacking contexts, `overflow`, scroll containers, and pointer-events under real viewport constraints.
-- **Reachable component states:** when touching stateful UI, verify every code-reachable branch (loading, empty, error, permission/tier gates, stale/partial data, and overflow/long-list content) with realistic product-shaped data rather than testing only the happy path.
+- **Reachable component states:** For stateful UI, test every reachable branch with realistic data (loading, empty, error, permission/tier gates, stale/partial data, overflow/long lists)—not just the happy path.
 - **Verification limit:** screenshots alone do not prove exact coordinates or interaction; assert computed geometry programmatically where possible and note rendering-environment variance.
 
 ## Platform and Toolchain
