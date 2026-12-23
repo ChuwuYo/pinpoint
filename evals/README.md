@@ -12,7 +12,7 @@ evals/
 ├── scenarios/<id>/     # scenario.json + prompt.md + rubric.json + fixture/ (when frozen)
 ├── trigger/            # ROUTING.md + catalog.json + train/validation.jsonl + runs/
 ├── runs/<scenario>/<...>/   # run.json + grade.json + final.md + patch.diff
-└── baselines/<ref>/    # published summaries (generated, never hand-edited)
+└── baselines/<ref>/    # optional published summaries (generated, never hand-edited)
 ```
 
 Legacy single-file scenarios (`NN-name.md`) migrate to the directory format
