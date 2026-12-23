@@ -1,10 +1,10 @@
 ---
 name: pinpoint-deliver
-description: Inspect repository, branch, and remote state, draft repository-aligned commit messages and evidence-backed PR titles/bodies, stage and commit authorized paths, respond to reviewer feedback, and push or open pull requests only when explicitly authorized. Use when the user asks for a commit message, staging review, commit splitting, creating a commit, PR title/description draft, fork synchronization check, branch publication, PR creation, or reviewer response (including Chinese requests such as 提交改动, 拟一个提交信息, 写 PR 描述, 推送分支并提 PR, or 回复评审意见). Drafting stays draft-only; committing never authorizes pushing or opening a PR; merging and history rewriting (squash, rebase, amend) are never in scope. Do not use for read-only code review (use pinpoint-review) or meta questions about Pinpoint.
+description: Inspect repo and remote state, draft commit messages and PR descriptions, commit authorized paths, reply to review feedback, and push or open PRs only when explicitly authorized. Use for commits, PR drafts, branch publication, or reviewer replies. Drafts do not authorize commits or pushes; never merges or rewrites history.
 license: MIT
 metadata:
   author: ChuwuYo
-  version: "0.7.1"
+  version: "0.7.2"
   suite: pinpoint
 ---
 

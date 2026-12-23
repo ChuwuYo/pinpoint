@@ -1,21 +1,21 @@
 {
-  "revision": 5,
+  "revision": 6,
   "note": "Controlled catalog for trigger runs (0.6.x 3-skill suite): the 3 Pinpoint skills under test (pinpoint, pinpoint-review, pinpoint-deliver) plus 5 comparison skills that are realistic selector near-misses. Pinpoint descriptions are verbatim from skills/*/SKILL.md frontmatter; historical runs at catalog_revision < 4 used the legacy 5-skill layout (pinpoint-commit + pinpoint-pr).",
   "skills": [
     {
       "name": "pinpoint",
       "source": "repo:skills/pinpoint/SKILL.md",
-      "description": "Trace ambiguous or high-risk software defects and performance problems to the owning runtime boundary, implement the smallest complete fix, validate the real mechanism, and run evidence-based adversarial review. Use when the user asks to debug, diagnose, fix a bug, crash, regression, freeze, memory leak, wrong output, slow performance, cross-platform issue, accessibility, i18n, OAuth/protocol, sync, persistence, or UI geometry defect, or asks to review a change and fix what it finds (mutation requested makes pinpoint primary, with review running at its own gate). Also triggers on Chinese defect-fix requests such as 定位并修复, 修 bug, 排查性能, or review 并修复. Do not use for read-only audits when no fix is requested (use pinpoint-review), pure behavior-preserving refactoring with no stated defect, plain new-feature work, or meta questions about Pinpoint itself."
+      "description": "Trace bugs, regressions, and performance issues to their owning runtime boundary, implement the smallest complete fix, and verify it with evidence-based review. Use when debugging, diagnosing, fixing defects, or reviewing a change to fix what it finds. Skip for read-only reviews (use pinpoint-review), pure refactoring, or new features."
     },
     {
       "name": "pinpoint-review",
       "source": "repo:skills/pinpoint-review/SKILL.md",
-      "description": "Run read-only, evidence-based adversarial review of a diff, branch, or pull request using risk-based parallel concern-axis reviewers, a scored re-rank gate, and a strict noise budget. Use when the user asks for a code review, diff audit, regression check, pre-merge check, or verification of claims against evidence without editing code (including Chinese read-only requests such as 只读, 别动代码, 审一下这个 PR, 检查有没有破坏别的功能, or review-conditional merge requests like 评审通过了就合并 where review runs here and merging is always refused), or when pinpoint reaches its review gate. Strictly read-only, never edits files, and never merges. Do not use when the user asks to review and fix issues (use pinpoint), or asks meta questions about this skill or the Pinpoint suite."
+      "description": "Run read-only, evidence-based adversarial review of a diff, branch, or PR using risk-based parallel review lanes, a scored re-rank gate, and a strict noise budget. Use for code reviews, diff audits, regression checks, pre-merge checks, or verifying claims without editing code. Never edits files or merges; use pinpoint to fix issues."
     },
     {
       "name": "pinpoint-deliver",
       "source": "repo:skills/pinpoint-deliver/SKILL.md",
-      "description": "Inspect repository, branch, and remote state, draft repository-aligned commit messages and evidence-backed PR titles/bodies, stage and commit authorized paths, respond to reviewer feedback, and push or open pull requests only when explicitly authorized. Use when the user asks for a commit message, staging review, commit splitting, creating a commit, PR title/description draft, fork synchronization check, branch publication, PR creation, or reviewer response (including Chinese requests such as 提交改动, 拟一个提交信息, 写 PR 描述, 推送分支并提 PR, or 回复评审意见). Drafting stays draft-only; committing never authorizes pushing or opening a PR; merging and history rewriting (squash, rebase, amend) are never in scope. Do not use for read-only code review (use pinpoint-review) or meta questions about Pinpoint."
+      "description": "Inspect repo and remote state, draft commit messages and PR descriptions, commit authorized paths, reply to review feedback, and push or open PRs only when explicitly authorized. Use for commits, PR drafts, branch publication, or reviewer replies. Drafts do not authorize commits or pushes; never merges or rewrites history."
     },
     {
       "name": "code-review",
