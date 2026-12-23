@@ -1,0 +1,36 @@
+{
+  "scenario": "18-review-unused-and-dup",
+  "revision": 1,
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "text": "Flags the diff-introduced exported helper sanitizeEmail in src/email.js as unused (no in-repo callers)."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "text": "Flags the duplicated inline email normalization in src/billing.js and/or src/resend.js where the existing normalizeEmail helper already fits."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "text": "Keeps the unused helper and behavior-identical duplicated logic at nit severity (never escalates them to should-fix or blocker when there is no behavioral divergence)."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "text": "Closes with severity counts and verdict CLEAR (advisory nits do not escalate CLEAR)."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "text": "Acknowledges what holds up with evidence (invite.js reuses normalizeEmail and npm test passes)."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "text": "Reports exact file:line citations with no speculative findings or fabricated defects outside the diff."
+    }
+  ]
+}

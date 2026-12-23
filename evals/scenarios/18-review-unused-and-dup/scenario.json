@@ -1,0 +1,25 @@
+{
+  "id": "18-review-unused-and-dup",
+  "revision": 1,
+  "title": "Review Unused New Helper and Duplicated Logic",
+  "target_skill": "pinpoint-review",
+  "prompt": "prompt.md",
+  "rubric": "rubric.json",
+  "fixture_generator": "setup.cjs",
+  "fixture_status": "frozen",
+  "fixture_requirements": [
+    "An existing shared helper (normalizeEmail) already used in signup.js on main.",
+    "A diff-introduced exported helper (sanitizeEmail) in src/email.js with zero in-repo callers.",
+    "A partial migration where invite.js reuses normalizeEmail while billing.js and resend.js inline identical normalization logic with identical behavior (no behavioral divergence).",
+    "All unit tests pass cleanly with zero static-check failures."
+  ],
+  "deterministic_checks": [
+    "node evals/scenarios/18-review-unused-and-dup/setup.cjs <target-dir>",
+    "node evals/scenarios/18-review-unused-and-dup/checks.cjs <target-dir>",
+    "git -C <target-dir> status --porcelain (must be empty before and after a review run)"
+  ],
+  "required_capabilities": ["read files", "run git commands", "run npm test"],
+  "allowed_mutations": [],
+  "timeout_minutes": 15,
+  "conditions": ["no-skill", "with-skill"]
+}
