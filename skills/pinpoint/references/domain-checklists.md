@@ -51,6 +51,8 @@ Check when the traced path touches layout, measurement, positioning, canvas/SVG 
 - **Reflow identity:** verify elements retain stable identity and anchor position across resize, zoom, font load, and dynamic content changes.
 - **Cache dependencies:** geometry caches must key on all inputs they depend on (dimensions, DPR/scale, fonts, writing direction, locale).
 - **Clipping, layering, and hit targets:** verify `z-index`, stacking contexts, `overflow`, scroll containers, and pointer-events under real viewport constraints.
+- **Cascade and containing blocks:** trace which computed rule wins and whether `transform`, `filter`, `contain`, or `overflow` creates an unintended containing or stacking block for `fixed`/`sticky` elements.
+- **Async visual states:** check layout shifts from late-loading fonts, images, or data, SSR/client hydration mismatches, and interrupted transitions or animations.
 - **Reachable component states:** For stateful UI, test every reachable branch with realistic data (loading, empty, error, permission/tier gates, stale/partial data, overflow/long lists)—not just the happy path.
 - **Verification limit:** screenshots alone do not prove exact coordinates or interaction; assert computed geometry programmatically where possible and note rendering-environment variance.
 

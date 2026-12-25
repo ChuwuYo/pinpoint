@@ -1,6 +1,6 @@
 ---
 name: pinpoint-review
-description: Run read-only, evidence-based adversarial review of a diff, branch, or PR using risk-based parallel review lanes, a scored re-rank gate, and a strict noise budget. Use for code reviews, diff audits, regression checks, pre-merge checks, or verifying claims without editing code. Never edits files or merges; use pinpoint to fix issues.
+description: Run read-only, evidence-based adversarial review of a diff, branch, or PR using risk-based parallel review lanes, a scored re-rank gate, and a strict noise budget. Use when reviewing code, auditing a diff, checking for regressions, doing pre-merge checks, or verifying claims about a change without editing files. Never edits files or merges; use pinpoint to fix issues.
 license: MIT
 metadata:
   author: ChuwuYo

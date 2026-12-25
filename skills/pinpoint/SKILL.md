@@ -1,6 +1,6 @@
 ---
 name: pinpoint
-description: Trace bugs, regressions, and performance issues to their owning runtime boundary, implement the smallest complete fix, and verify it with evidence-based review. Use when debugging, diagnosing, fixing defects, or reviewing a change to fix what it finds. Skip for read-only reviews (use pinpoint-review), pure refactoring, or new features.
+description: Diagnose and fix bugs, test failures, unexpected behavior, UI glitches, or slowness in project code by tracing to the owning boundary, applying the smallest fix, and verifying with review. Use when troubleshooting symptoms, fixing defects, or reviewing code to fix issues. Skip for read-only reviews (use pinpoint-review), pure refactoring, explanations, or new features.
 license: MIT
 metadata:
   author: ChuwuYo

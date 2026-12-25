@@ -1,6 +1,6 @@
 ---
 name: pinpoint-deliver
-description: Inspect repo and remote state, draft commit messages and PR descriptions, commit authorized paths, reply to review feedback, and push or open PRs only when explicitly authorized. Use for commits, PR drafts, branch publication, or reviewer replies. Drafts do not authorize commits or pushes; never merges or rewrites history.
+description: Inspect repo and remote state, draft commit messages and PR descriptions, commit authorized paths, reply to review feedback, and push or open PRs only when explicitly authorized. Use when drafting or creating commits, pushing branches, drafting or opening PRs, or replying to review feedback. Drafts do not authorize commits or pushes; never merges or rewrites history.
 license: MIT
 metadata:
   author: ChuwuYo
@@ -47,7 +47,7 @@ Run this stage when the request involves PR titles/bodies, fork or branch synchr
 
 From the target repository directory, run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topology.mjs](scripts/inspect-pr-topology.mjs), when Node.js is available) or the equivalent `git` commands to verify branch, remotes, PR templates, and base:
 
-1. **Establish publication state:** Read the contribution guide, PR template, reviewer feedback, and linked issue. Identify the authoritative base and contributor remote from `git remote -v` (never assume `origin/main`). Fetch current refs when online and inspect every commit and the full diff against the base. Preserve newer remote reviewer/automation commits—never force-push stale history over them. Rebase or merge base drift only when explicitly authorized.
+1. **Establish publication state:** Read the contribution guide, PR template, reviewer feedback, and linked issue. Identify the authoritative base and contributor remote from `git remote -v` (never assume `origin/main`). Fetch current refs when online and inspect every commit and the full diff against the base. Preserve newer remote reviewer/automation commits—never force-push stale history over them. Stop and report base drift rather than rebasing or merging it inside this Skill.
 2. **Write title and evidence-backed body:** Follow repo title conventions, describing semantic behavior instead of filenames. Omit closing syntax from titles unless required. Adapt the body to the PR template and change size, dropping empty ceremonial sections:
 
 ```md
@@ -84,7 +84,7 @@ Explain the concrete runtime mechanism only when non-obvious.
 
 - **Treating code approval or commit auth as push/PR auth:** stop after the exact action authorized in the current request.
 - **Staging everything blindly (`git add -A` / `git add .`):** always stage explicit paths or hunks to protect unrelated edits and secrets.
-- **Bypassing hooks or history:** `--no-verify`, `squash`, `rebase`, and `amend` of existing commits are out of bounds unless explicitly requested; hook failures stop execution.
+- **Bypassing hooks or rewriting history:** `--no-verify`, `squash`, `rebase`, and `amend` of existing commits are never in scope; hook failures stop execution.
 - **Conflating a clean worktree with "nothing to draft":** draft PR prose from branch commits against the authoritative base even when the working tree is clean.
 - **Overwriting reviewer commits or assuming `origin/main`:** fetch and compare remote refs and check `upstream` vs. `origin` before pushing or targeting a PR.
 

@@ -1,21 +1,21 @@
 {
-  "revision": 6,
+  "revision": 7,
   "note": "Controlled catalog for trigger runs (0.6.x 3-skill suite): the 3 Pinpoint skills under test (pinpoint, pinpoint-review, pinpoint-deliver) plus 5 comparison skills that are realistic selector near-misses. Pinpoint descriptions are verbatim from skills/*/SKILL.md frontmatter; historical runs at catalog_revision < 4 used the legacy 5-skill layout (pinpoint-commit + pinpoint-pr).",
   "skills": [
     {
       "name": "pinpoint",
       "source": "repo:skills/pinpoint/SKILL.md",
-      "description": "Trace bugs, regressions, and performance issues to their owning runtime boundary, implement the smallest complete fix, and verify it with evidence-based review. Use when debugging, diagnosing, fixing defects, or reviewing a change to fix what it finds. Skip for read-only reviews (use pinpoint-review), pure refactoring, or new features."
+      "description": "Diagnose and fix bugs, test failures, unexpected behavior, UI glitches, or slowness in project code by tracing to the owning boundary, applying the smallest fix, and verifying with review. Use when troubleshooting symptoms, fixing defects, or reviewing code to fix issues. Skip for read-only reviews (use pinpoint-review), pure refactoring, explanations, or new features."
     },
     {
       "name": "pinpoint-review",
       "source": "repo:skills/pinpoint-review/SKILL.md",
-      "description": "Run read-only, evidence-based adversarial review of a diff, branch, or PR using risk-based parallel review lanes, a scored re-rank gate, and a strict noise budget. Use for code reviews, diff audits, regression checks, pre-merge checks, or verifying claims without editing code. Never edits files or merges; use pinpoint to fix issues."
+      "description": "Run read-only, evidence-based adversarial review of a diff, branch, or PR using risk-based parallel review lanes, a scored re-rank gate, and a strict noise budget. Use when reviewing code, auditing a diff, checking for regressions, doing pre-merge checks, or verifying claims about a change without editing files. Never edits files or merges; use pinpoint to fix issues."
     },
     {
       "name": "pinpoint-deliver",
       "source": "repo:skills/pinpoint-deliver/SKILL.md",
-      "description": "Inspect repo and remote state, draft commit messages and PR descriptions, commit authorized paths, reply to review feedback, and push or open PRs only when explicitly authorized. Use for commits, PR drafts, branch publication, or reviewer replies. Drafts do not authorize commits or pushes; never merges or rewrites history."
+      "description": "Inspect repo and remote state, draft commit messages and PR descriptions, commit authorized paths, reply to review feedback, and push or open PRs only when explicitly authorized. Use when drafting or creating commits, pushing branches, drafting or opening PRs, or replying to review feedback. Drafts do not authorize commits or pushes; never merges or rewrites history."
     },
     {
       "name": "code-review",
