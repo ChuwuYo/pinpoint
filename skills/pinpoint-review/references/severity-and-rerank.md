@@ -50,7 +50,7 @@ Drop any finding scoring `0` on either axis. Keep valid findings whose exact cod
 - **Good (proving the TOCTOU window as a blocker):** `[blocker | high] src/team.js:48-57 - addMember() reads current seat count before awaiting store.insertMember() without a lock or atomic reservation; two concurrent addMember() calls at capacity - 1 both observe count < maxSeats and oversubscribe the team (verified via Promise.all probe) - serialize seat reservation or enforce the cap atomically inside the store write.`
 
 - **Bad (duplicating static tooling):** `[nit | high] src/export.js:12 - Unused variable tempRows flagged by ESLint.`
-- **Good (subtracted):** Omit from `Findings`; list ESLint under `Static checks` and its exit status under `Gate status`.
+- **Good (subtracted):** Omit from `Findings`; list ESLint and its exit status under `Gates & static checks` (noting the subtracted rule).
 
 - **Bad (missing silent-failure / historical-guard risk):** `[nit | low] src/sync.js:72 - Catch block returns empty array; looks cleaner than throwing.`
 - **Good (proving silent data loss / dropped guard):** `[blocker | high] src/sync.js:72-76 - catch() swallows fetch errors and returns [] (removing the rethrow added in commit a1b2c3d for partial outages), causing the caller at src/cache.js:41 to overwrite the persisted cache with an empty list - rethrow or propagate a typed error so the cache is preserved, and add a regression test asserting cache contents survive a failed fetch.`

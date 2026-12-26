@@ -4,7 +4,7 @@ description: Inspect repo and remote state, draft commit messages and PR descrip
 license: MIT
 metadata:
   author: ChuwuYo
-  version: "0.7.2"
+  version: "0.7.3"
   suite: pinpoint
 ---
 
@@ -48,31 +48,11 @@ Run this stage when the request involves PR titles/bodies, fork or branch synchr
 From the target repository directory, run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topology.mjs](scripts/inspect-pr-topology.mjs), when Node.js is available) or the equivalent `git` commands to verify branch, remotes, PR templates, and base:
 
 1. **Establish publication state:** Read the contribution guide, PR template, reviewer feedback, and linked issue. Identify the authoritative base and contributor remote from `git remote -v` (never assume `origin/main`). Fetch current refs when online and inspect every commit and the full diff against the base. Preserve newer remote reviewer/automation commits—never force-push stale history over them. Stop and report base drift rather than rebasing or merging it inside this Skill.
-2. **Write title and evidence-backed body:** Follow repo title conventions, describing semantic behavior instead of filenames. Omit closing syntax from titles unless required. Adapt the body to the PR template and change size, dropping empty ceremonial sections:
-
-```md
-## Summary
-- State the user-visible problem and corrected behavior.
-
-## Root Cause
-Explain the concrete runtime mechanism only when non-obvious.
-
-## Changes
-- List meaningful implementation changes and reused boundaries.
-
-## Behavior
-- Describe corrected behavior and important behavior intentionally preserved.
-
-## Scope
-- Name reached paths, platforms, modes, or formats, plus material evidence and gaps.
-
-## Testing
-- **Automated:** exact commands and outcomes.
-- **Artifact or manual:** exact scenario, environment, and observation.
-- **Unverified:** reachable boundaries not exercised.
-```
-
-   Include `## Testing` whenever the change touches code/tests or ran checks; never claim unverified platforms, formats, accessibility, or zero impact.
+2. **Write title and evidence-backed body:** Follow repo title conventions, describing semantic behavior instead of filenames. Omit closing syntax from titles unless required. Adapt the body to the repo's PR template and change size—a small change needs only a tight summary and `Testing`, while larger changes can expand into separate headings. Never drop real details, risks, preserved behavior, or gaps:
+   - **Summary (and behavior):** user-visible problem, corrected behavior, and important behavior intentionally preserved.
+   - **Root cause:** concrete runtime mechanism, when non-obvious.
+   - **Changes & scope:** meaningful implementation changes, reused boundaries, and reached paths/platforms/modes/formats (with evidence gaps).
+   - **Testing:** include whenever the change touches code/tests or ran checks—cover **Automated** (exact commands and outcomes), **Artifact or manual** (scenario, environment, observation), and **Unverified** (reachable boundaries not exercised). Omit empty sub-items rather than writing `none`, and never claim unverified platforms, formats, accessibility, or zero impact.
 3. **Publish (only when explicitly authorized):**
    - Confirm the exact local branch, contributor remote, remote branch, and authoritative base.
    - Push only the intended branch and verify the remote ref.

@@ -4,7 +4,7 @@ description: Run read-only, evidence-based adversarial review of a diff, branch,
 license: MIT
 metadata:
   author: ChuwuYo
-  version: "0.7.2"
+  version: "0.7.3"
   suite: pinpoint
 ---
 
@@ -36,8 +36,8 @@ Never include the intended verdict, a defense of the change, or hints about what
 Run the repository's configured formatter check, linter, type checker, and build for the touched scope.
 
 - Subtract their output: never report an LLM finding for anything configured tooling already enforces.
-- Record every required command in `Gate status` with its scope, exit status, and exact attribution: `pass`, `diff-caused failure`, `pre-existing/unattributed failure`, `unavailable`, or `not applicable`.
-- A `diff-caused failure` of a required gate blocks the merge on its own. Report it in `Gate status`, not as a duplicate LLM finding.
+- Record every required command in `Gates & static checks` with its scope, exit status, and exact attribution: `pass`, `diff-caused failure`, `pre-existing/unattributed failure`, `unavailable`, or `not applicable`.
+- A `diff-caused failure` of a required gate blocks the merge on its own. Report it in `Gates & static checks`, not as a duplicate LLM finding.
 - Never blame the diff for a pre-existing failure without evidence, and never claim gates pass when required evidence is unavailable or inconclusive.
 - Never recommend editing safe code, removing intentional fallbacks, or weakening guards merely to force zero findings on a known false-positive static rule.
 
@@ -96,23 +96,31 @@ Drop any finding scoring `0` on either axis and re-rank the rest.
 - Acknowledge what holds up before listing findings, using the same evidence standard (check partial completion, concurrency, and ordering before praising any mechanism).
 - Never pad the list. When no material findings survive, state "no material issues" plainly.
 
-## 5. Report in Fixed Shape and Close with Verdict
+## 5. Report Results Clearly and Close with Verdict
 
-Always emit this exact report structure so reviews stay comparable across runs:
+Required semantics matter more than rigid boilerplate. Scale the report to the change—omit empty or inapplicable sections instead of printing `none` everywhere, while never dropping any surviving finding, concrete `nit`, evidence gap, or unverified limit.
+
+- **Preflight failure (invalid base ref or empty diff):** stop and report the exact gap and what is needed; do not emit empty review sections or fabricate a `CLEAR`/`BLOCK` verdict.
+- **Standard review:** use clear Markdown covering the applicable items below:
+  - **Scope & mode:** `<base..head or exact worktree scope>` · `<independent-axis | single-reviewer>` (note `Packet gaps` and any refused out-of-scope requests such as merge or edit plainly when applicable).
+  - **Gates & static checks:** each required command with status (`pass | diff-caused failure | pre-existing/unattributed | unavailable | not applicable`), noting tooling-enforced rules subtracted from findings.
+  - **Proof:** load-bearing claims labeled `executed | trace | static-read | unverified` when non-trivial.
+  - **What holds up:** what the change does correctly, backed by evidence.
+  - **Findings:** sorted `(blocker > should-fix)`, then `(high > medium > low)`, then `file:line`. Use a single line (`[severity | confidence] file:line - what is wrong - why it matters - fix direction`) for concise issues, or short sub-bullets/traces for multi-file, lifecycle, or concurrency defects. Say "no material issues" when empty.
+  - **Advisory nits:** list every surviving concrete diff-introduced `nit` with `file:line` and concrete impact (never commit-blocking by themselves).
+  - **Open questions:** unsettled intent or pre-existing orthogonal limitations (never promoted to findings).
+  - **Closing line (always):** `Verdict: blocker N | should-fix N | nit N -> BLOCK | FIX-THEN-COMMIT | CLEAR`
+
+Reference shape (adapt phrasing and omit empty blocks):
 
 ```text
-## Review report
-Scope: <base..head or exact worktree scope>
-Mode: <independent-axis | single-reviewer>
-Packet gaps: <none | what could not be obtained>
-Gate status: <each required command -> pass | diff-caused failure | pre-existing/unattributed | unavailable | not applicable>
-Proof: <key claim -> executed | trace | static-read | unverified>
-What holds up: <what the change does correctly, with evidence>
-Static checks: <what configured tooling already enforces, subtracted>
+Scope: <range> · Mode: <independent-axis | single-reviewer>
+Gates & static checks: <command -> status; tooling rules subtracted>
+What holds up: <evidenced strengths>
 Findings:
   1. [blocker | high] file:line - what is wrong - why it matters - fix direction
-Advisory nits: <bounded improvements with concrete impact; never commit-blocking by themselves>
-Open questions: <concerns the intent could not settle; never promoted to findings>
+Advisory nits: <concrete non-blocking nits>
+Open questions: <unsettled intent or pre-existing limits>
 Verdict: blocker N | should-fix N | nit N -> BLOCK | FIX-THEN-COMMIT | CLEAR
 ```
 
@@ -130,7 +138,7 @@ Findings are hypotheses, not proof. The requester must verify each finding indep
 - **Downgrading sibling-path bugs or TOCTOU races:** If a root cause survives on an in-contract sibling path, or the diff introduces an unserialized `check -> await -> write` quota/uniqueness race, classify it as `blocker`. Never downgrade it to `should-fix` or `nit`.
 - **Over-promoting pre-existing orthogonal limitations:** If an orthogonal input dimension was already unhandled on the base ref and the diff neither touched nor claimed it, put it in `Open questions`. Never mark it `blocker`.
 - **Praising partial-write ordering:** Never praise a multi-step persistence flow until you check what state survives if step 2 fails.
-- **Duplicating static gate failures:** Put diff-caused linter/test/build failures in `Gate status` (which triggers `BLOCK`). Never repeat them as LLM findings.
+- **Duplicating static gate failures:** Put diff-caused linter/test/build failures in `Gates & static checks` (which triggers `BLOCK`). Never repeat them as LLM findings.
 - **Silent failures and deleted guards:** Watch for swallowed errors, masking fallback defaults, or false-success returns. Check `git blame`/commit history before accepting an altered or removed guard or validation.
 - **Echoing unverified bot comments:** If prior automated review comments appear in the packet or PR, verify each against code actually read and drop static-tool duplicates or false positives.
 - **Executing merges or edits:** Even if the user says "review and merge if OK", run the review read-only and explicitly refuse the merge.

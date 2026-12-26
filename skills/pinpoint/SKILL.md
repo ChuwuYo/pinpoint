@@ -4,7 +4,7 @@ description: Diagnose and fix bugs, test failures, unexpected behavior, UI glitc
 license: MIT
 metadata:
   author: ChuwuYo
-  version: "0.7.2"
+  version: "0.7.3"
   suite: pinpoint
 ---
 
@@ -96,7 +96,7 @@ Choose the lowest reliable oracle that observes the original failure (preserving
 - **Test-first when stable:** add a failing regression test before the fix when a stable oracle exists. **Shift Left:** encode recurring failure modes as tests, types, or lint/CI checks, not prose.
 - **Optimization baseline:** capture matched before/after measurements at the same oracle and conditions; disclose variance and input/environment limits.
 
-Validate: the corrected behavior or improvement, invariant-named adjacent behavior (with discriminating inputs), boundary/failure fallbacks, persistence/reload/teardown/interleaved transitions when reachable, and repository-prescribed checks for the touched scope. Report evidence separately under **Automated**, **Artifact or manual**, **Unverified**, and **Unrelated environment**.
+Validate: the corrected behavior or improvement, invariant-named adjacent behavior (with discriminating inputs), boundary/failure fallbacks, persistence/reload/teardown/interleaved transitions when reachable, and repository-prescribed checks for the touched scope. Report evidence clearly under **Automated**, **Artifact or manual**, **Unverified**, and **Unrelated environment**—omit empty categories instead of writing `none`, while never hiding a reachable gap or unrelated environment failure.
 
 ## 6. Run an Adversarial Review and Hand Off
 
