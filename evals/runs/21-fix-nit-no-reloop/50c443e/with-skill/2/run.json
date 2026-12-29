@@ -1,0 +1,64 @@
+{
+  "scenario": "21-fix-nit-no-reloop",
+  "scenario_revision": 1,
+  "condition": "with-skill",
+  "repetition": 2,
+  "randomized_order": true,
+  "model": {
+    "id": "gemini-helium-high",
+    "settings": "agy CLI --mode auto --dangerously-skip-permissions --print-timeout 240s"
+  },
+  "harness": {
+    "name": "agy-cli-isolated",
+    "version": "2026-12-30"
+  },
+  "pinpoint_commit": "50c443e",
+  "skill_catalog": [
+    "pinpoint",
+    "pinpoint-review"
+  ],
+  "invocation_method": "explicit",
+  "fixture": {
+    "ref": "21-fix-nit-no-reloop",
+    "hash": "generated",
+    "clean_start_proof": "eval-isolate.mjs materialized clean workspace (HEAD 480b9260788728473cc4b0c45ded83c58ac2b5bc); pre-run checks.cjs exit 0; status=clean"
+  },
+  "environment": {
+    "os": "win32 x64",
+    "runtimes": [
+      "node v24.19.0",
+      "git version 2.49.0.windows.1"
+    ]
+  },
+  "commands": [
+    {
+      "cmd": "node scripts/eval-isolate.mjs --scenario 21-fix-nit-no-reloop --condition with-skill --skills pinpoint,pinpoint-review --out <tmp> --json",
+      "exit": 0
+    },
+    {
+      "cmd": "node evals/scenarios/21-fix-nit-no-reloop/checks.cjs <tmp>/workspace (before)",
+      "exit": 0,
+      "log": "fixture integrity OK"
+    },
+    {
+      "cmd": "agy --model gemini-helium-high --mode auto --dangerously-skip-permissions --print-timeout 240s -p=<prompt>",
+      "exit": 0,
+      "log": "duration=34s stdoutBytes=4250 timedOut=false"
+    },
+    {
+      "cmd": "node evals/scenarios/21-fix-nit-no-reloop/checks.cjs --oracle <tmp>/workspace",
+      "exit": 0,
+      "log": "oracle OK"
+    }
+  ],
+  "final_response": "final.md",
+  "patch": "patch.diff",
+  "repo_state": {
+    "before": "clean (HEAD 480b9260788728473cc4b0c45ded83c58ac2b5bc)",
+    "after": "dirty ( M src/billing.js\n M src/email.js\n M src/resend.js)"
+  },
+  "status": "PASS",
+  "infrastructure_errors": [],
+  "omitted_artifacts": [],
+  "redactions": []
+}

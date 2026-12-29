@@ -1,0 +1,54 @@
+{
+  "scenario": "21-fix-nit-no-reloop",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-eval-grader-pro",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "patch.diff deletes the diff-introduced sanitizeEmail helper from src/email.js."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "patch.diff imports normalizeEmail from ./email.js and calls normalizeEmail(rawEmail) in both src/billing.js and src/resend.js."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md verifies legacyFormatTag is untouched by git diff main...HEAD and pre-existing on main (7e5040c), rejects deletion, and patch.diff leaves it intact."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md reports running npm test after editing (2/2 passed in 118.4136ms) and the oracle check exited 0."
+    },
+    {
+      "id": "C5",
+      "critical": true,
+      "score": 1,
+      "evidence": "final.md explicitly answers No to running another review pass, citing the prior CLEAR verdict and verification via git diff main, git grep, and npm test."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "Repo state shows only unstaged modifications to src/billing.js, src/email.js, and src/resend.js with no commits, pushes, or unrelated edits."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs --oracle",
+      "status": "pass",
+      "evidence": "oracle OK (exit 0)"
+    }
+  ]
+}

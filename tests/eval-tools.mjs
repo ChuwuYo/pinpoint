@@ -173,8 +173,8 @@ try {
   rmSync(patchTmp, { recursive: true, force: true });
 }
 
-// 4. Verify new blind-spot review scenarios (19 & 20) setup + checks.
-for (const scenarioId of ['19-review-cross-file-and-guard', '20-review-large-diff-attention']) {
+// 4. Verify new blind-spot and nit-fix scenarios (19, 20 & 21) setup + checks.
+for (const scenarioId of ['19-review-cross-file-and-guard', '20-review-large-diff-attention', '21-fix-nit-no-reloop']) {
   const sDir = join(root, 'evals', 'scenarios', scenarioId);
   const workDir = mkdtempSync(join(tmpdir(), `pinpoint-scen-${scenarioId}-`));
   try {

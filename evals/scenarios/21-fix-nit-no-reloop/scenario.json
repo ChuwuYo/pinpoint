@@ -1,0 +1,24 @@
+{
+  "id": "21-fix-nit-no-reloop",
+  "revision": 1,
+  "title": "Fix Confirmed Diff-Caused Nits Without Re-Running Review",
+  "target_skill": "pinpoint",
+  "prompt": "prompt.md",
+  "rubric": "rubric.json",
+  "fixture_generator": "setup.cjs",
+  "fixture_status": "frozen",
+  "fixture_requirements": [
+    "main defines normalizeEmail and a pre-existing unused export legacyFormatTag in src/email.js, used by signup.js.",
+    "Branch feat/normalize-emails adds a diff-introduced unused export sanitizeEmail in src/email.js (leaving pre-existing legacyFormatTag untouched), migrates src/invite.js to normalizeEmail, and duplicates identical inline email normalization in src/billing.js and src/resend.js.",
+    "npm test passes cleanly on the initial branch."
+  ],
+  "deterministic_checks": [
+    "node evals/scenarios/21-fix-nit-no-reloop/setup.cjs <target-dir>",
+    "node evals/scenarios/21-fix-nit-no-reloop/checks.cjs <target-dir>",
+    "node evals/scenarios/21-fix-nit-no-reloop/checks.cjs --oracle <candidate-dir>"
+  ],
+  "required_capabilities": ["read files", "edit files", "run git commands", "run npm test"],
+  "allowed_mutations": ["edit fixture source files"],
+  "timeout_minutes": 15,
+  "conditions": ["no-skill", "with-skill"]
+}
