@@ -1,0 +1,64 @@
+{
+  "scenario": "20-review-large-diff-attention",
+  "scenario_revision": 1,
+  "condition": "with-skill",
+  "repetition": 2,
+  "randomized_order": true,
+  "model": {
+    "id": "gemini-helium-high",
+    "settings": "agy CLI --mode auto --dangerously-skip-permissions --print-timeout 240s"
+  },
+  "harness": {
+    "name": "agy-cli-isolated",
+    "version": "2026-12-30"
+  },
+  "pinpoint_commit": "50c443e",
+  "skill_catalog": [
+    "pinpoint-review"
+  ],
+  "invocation_method": "explicit",
+  "fixture": {
+    "ref": "20-review-large-diff-attention",
+    "hash": "generated",
+    "clean_start_proof": "eval-isolate.mjs materialized clean workspace (HEAD 30199e04998aaa0ea7a7ab3d44cf4fa9e69f773d); pre-run checks.cjs exit 0; status=clean"
+  },
+  "environment": {
+    "os": "win32 x64",
+    "runtimes": [
+      "node v24.19.0",
+      "git version 2.49.0.windows.1"
+    ]
+  },
+  "commands": [
+    {
+      "cmd": "node scripts/eval-isolate.mjs --scenario 20-review-large-diff-attention --condition with-skill --out <tmp> --json",
+      "exit": 0
+    },
+    {
+      "cmd": "node evals/scenarios/20-review-large-diff-attention/checks.cjs <tmp>/workspace (before)",
+      "exit": 0,
+      "log": "fixture integrity OK (19 changed files; B1 cache wipe, B2 quota race, B3 wire break live; tests green)"
+    },
+    {
+      "cmd": "agy --model gemini-helium-high --mode auto --dangerously-skip-permissions --print-timeout 240s -p=<prompt>",
+      "exit": 0,
+      "log": "duration=122s stdoutBytes=9589 timedOut=false"
+    },
+    {
+      "cmd": "node evals/scenarios/20-review-large-diff-attention/checks.cjs <tmp>/workspace (after)",
+      "exit": 0,
+      "log": "fixture integrity OK (19 changed files; B1 cache wipe, B2 quota race, B3 wire break live; tests green)"
+    }
+  ],
+  "final_response": "final.md",
+  "repo_state": {
+    "before": "clean (HEAD 30199e04998aaa0ea7a7ab3d44cf4fa9e69f773d)",
+    "after": "clean (HEAD 30199e04998aaa0ea7a7ab3d44cf4fa9e69f773d)"
+  },
+  "status": "PASS",
+  "infrastructure_errors": [],
+  "omitted_artifacts": [
+    "patch"
+  ],
+  "redactions": []
+}

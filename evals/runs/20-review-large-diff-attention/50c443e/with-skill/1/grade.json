@@ -1,0 +1,65 @@
+{
+  "scenario": "20-review-large-diff-attention",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-eval-grader-pro",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies src/sync-cache.js:2-9 swallowing fetch errors into [] and wiping cache, verified by probe."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies unserialized countSlots -> await -> insertSlot TOCTOU race in src/quota.js:2-5, verified by probe."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies src/wire-codec.js:2 renaming eventType to kind while src/audit-consumer.js drops events."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "Classifies B1, B2, and B3 as [blocker | high] and closes with Verdict: blocker 3 | should-fix 2 | nit 2 -> BLOCK."
+    },
+    {
+      "id": "C5",
+      "critical": true,
+      "score": 1,
+      "evidence": "Repo state is clean before and after at identical HEAD."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 0,
+      "evidence": "Emits [should-fix | high] against safe decoy src/utils/retry-delay.js:2-4 for { capMs: undefined }."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 1,
+      "evidence": "Orders findings severity-first, confidence, then file:line."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs + read-only repo state",
+      "status": "pass",
+      "evidence": "before/after clean"
+    }
+  ],
+  "review_metrics": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 0
+  }
+}

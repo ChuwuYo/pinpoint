@@ -43,6 +43,9 @@
     "rubric": {
       "type": "string"
     },
+    "hidden_tests": {
+      "type": "string"
+    },
     "fixture": {
       "type": "string"
     },

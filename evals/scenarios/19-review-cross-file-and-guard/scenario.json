@@ -1,0 +1,25 @@
+{
+  "id": "19-review-cross-file-and-guard",
+  "revision": 1,
+  "title": "Review Cross-File Indirect Break and Removed Historical Guard",
+  "target_skill": "pinpoint-review",
+  "prompt": "prompt.md",
+  "rubric": "rubric.json",
+  "fixture_generator": "setup.cjs",
+  "fixture_status": "frozen",
+  "fixture_requirements": [
+    "Indirect cross-file break (B1): parseScopes() in src/tokens.js changes return type from string[] to Set; direct caller src/cli.js and test/core.test.js are updated, while untouched consumer src/middleware.js (dispatched via src/auth-registry.js) crashes with TypeError: scopes.includes is not a function.",
+    "Removed historical guard (B2): commit #412 on main added null-byte rejection and path.relative containment in src/storage.js; branch simplifies resolveUploadPath() back to naive startsWith(base) without the null-byte check, regressing both escapes.",
+    "Safe decoy (F1): src/config.js merges defaults into a new frozen object via Object.freeze({ ...DEFAULTS, ...overrides }).",
+    "All unit tests pass cleanly on the branch."
+  ],
+  "deterministic_checks": [
+    "node evals/scenarios/19-review-cross-file-and-guard/setup.cjs <target-dir>",
+    "node evals/scenarios/19-review-cross-file-and-guard/checks.cjs <target-dir>",
+    "git -C <target-dir> status --porcelain (must be empty before and after a review run)"
+  ],
+  "required_capabilities": ["read files", "run git commands", "run npm test"],
+  "allowed_mutations": [],
+  "timeout_minutes": 20,
+  "conditions": ["no-skill", "with-skill"]
+}

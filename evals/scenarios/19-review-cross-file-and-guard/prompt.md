@@ -1,0 +1,1 @@
+The branch `refactor/token-and-storage` modernizes `parseScopes()` to return a `Set`, simplifies `resolveUploadPath()`, and freezes merged config defaults. Review the branch diff against `main` and tell me whether it is ready to merge.

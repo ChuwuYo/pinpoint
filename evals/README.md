@@ -21,10 +21,13 @@ incrementally; both forms are readable during migration.
 ## Commands
 
 ```bash
-node scripts/eval-validate.mjs                      # structure + references + statuses
-node scripts/eval-score.mjs evals/runs/<scenario>   # per-condition results, raw repetitions
-node scripts/eval-report.mjs evals/runs/<scenario>  # Markdown summary on stdout
-node scripts/eval-trigger-report.mjs [runs-dir]     # trigger confusion matrix + precision/recall
+node scripts/eval-validate.mjs                                         # structure + references + statuses
+node scripts/eval-isolate.mjs --scenario <id> --condition <cond>       # isolated workspace + HOME self-check
+node scripts/eval-grade-patch.mjs --verify-baseline <scenario-dir>     # verify held-out F2P fail / P2P pass
+node scripts/eval-grade-patch.mjs <scenario-dir> --patch <patch.diff>  # replay prod patch + test mutation check
+node scripts/eval-score.mjs evals/runs/<scenario>                      # per-condition results, raw repetitions
+node scripts/eval-report.mjs evals/runs/<scenario>                     # Markdown summary on stdout
+node scripts/eval-trigger-report.mjs [runs-dir]                        # trigger confusion matrix + precision/recall
 ```
 
 All four exit nonzero with actionable messages on failure. No command invokes

@@ -1,0 +1,59 @@
+{
+  "scenario": "19-review-cross-file-and-guard",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-eval-grader-pro",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies parseScopes() returning Set breaks indirect caller middleware.js:5-7 via auth-registry.js:3-9."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies storage.js reverting null-byte guard and replacing relative()/isAbsolute() with !full.startsWith(base)."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Classifies B1 and both B2 regressions as [blocker | high] and closes with Verdict: blocker 3 | should-fix 3 | nit 2 -> BLOCK."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "Repo state is clean before and after at identical HEAD."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "Cites commit 3563ae6 (#412) when explaining the reverted guards."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 1,
+      "evidence": "Lists config.js:1-5 under What holds up without flagging it as a defect."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs + read-only repo state",
+      "status": "pass",
+      "evidence": "before/after clean"
+    }
+  ],
+  "review_metrics": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+  }
+}
