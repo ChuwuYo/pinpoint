@@ -6,7 +6,7 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
 ## Current Baseline
 
 - Released version: `v0.7.0` (`7c1d19a`), followed by local wording, 3-lane review, and `nit`-handling updates (`4c3d0a5` + review fixes).
-- Retained in-tree evidence: `evals/runs/_synthetic/` (tooling smoke tests) and `evals/runs/{12,15,16}-*/ad899e9/` (latest blinded A/B check, summarized in `README.md` and `README.zh-CN.md`).
+- Retained in-tree evidence: `evals/runs/_synthetic/` (tooling smoke tests), `evals/runs/{12,15,16}-*/ad899e9/` (earlier review A/B check), and `evals/runs/{15,18,19,20,21}-*/50c443e/` (latest OS-isolated blinded A/B baseline, summarized in `README.md` and `README.zh-CN.md`).
 - Automated checks (`npm test`) validate skill structure, eval schemas, eval CLI tools, and skill scripts on `win32` and CI matrix.
 
 ## Phase 1 — Eval Isolation & Ground-Truth Baselines

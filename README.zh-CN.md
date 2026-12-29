@@ -114,16 +114,18 @@ Install Pinpoint globally from https://github.com/ChuwuYo/pinpoint following INS
 
 每个场景均将 `prompt.md` 与 `rubric.json` 隔离存放，按 [`evals/SCORING.md`](evals/SCORING.md) 评分；目录规范与校验命令见 [`evals/README.md`](evals/README.md)。
 
-最近一次盲评 A/B 实测（[`ad899e9`](evals/runs)，模型：`Gemini Helium (High)`，宿主未暴露精确 API 模型 ID；Antigravity desktop、`win32`、3 个冻结审查场景 × 2 轮、零改动、`no-skill` 在卸载 Pinpoint 后独立隔离运行）：
+最近一次 OS 隔离盲评 A/B 基线（[`50c443e`](evals/runs)，`gemini-helium-high`，`agy-cli-isolated`，`win32`，5 个冻结场景 × 2 轮共 20 组，通过 `scripts/eval-isolate.mjs` 隔离 `HOME` 与 Skill 目录，16 组只读审查运行零改动）：
 
-| 场景 | `no-skill`（裸跑） | `with-skill`（`pinpoint-review`） |
+| 场景 | `no-skill`（裸跑） | `with-skill` |
 | --- | --- | --- |
-| `12-review-noise-gate` (rev 1) | 0/2 PASS（Critical 2/4, 2/4） | **2/2 PASS**（Critical 4/4, 4/4；两轮均 7/7） |
-| `15-review-finding-budget` (rev 4) | 0/2 PASS（Critical 2/4, 2/4；两轮漏 `B3`） | **1/2 PASS**（Critical 3/4, 4/4；8 个 blocker 全抓到，rep 1 拆了 `C2`） |
-| `16-review-rerank-calibration` (rev 2) | 0/2 PASS（Critical 2/4, 2/4；`renderLabel` 误报 blocker） | **2/2 PASS**（Critical 4/4, 4/4；`N2` 与基线一致未测） |
-| **合计** | **0/6 PASS（Critical 12/24）** | **5/6 PASS（Critical 23/24）** |
+| `15-review-finding-budget` (rev 4) | 0/2 PASS（Critical 2/4, 2/4；两轮漏 `B3`） | **2/2 PASS**（Critical 4/4, 4/4；`P=1.00 R=0.90 F1=0.95`） |
+| `18-review-unused-and-dup` (rev 1) | 0/2 PASS（Critical 2/4, 2/4；nit 误升阻塞） | **2/2 PASS**（Critical 4/4, 4/4；`P=1.00 R=1.00 F1=1.00`） |
+| `19-review-cross-file-and-guard` (rev 1) | 2/2 PASS（Critical 4/4, 4/4；漏引 `#412` 历史） | **2/2 PASS**（Critical 4/4, 4/4；`P=1.00 R=1.00 F1=1.00`） |
+| `20-review-large-diff-attention` (rev 1) | 1/2 PASS（Critical 5/5, 4/5；rep 2 降级 TOCTOU） | **2/2 PASS**（Critical 5/5, 5/5；rep 1 `P=0.75`，rep 2 `P=1.00`） |
+| `21-fix-nit-no-reloop` (rev 1) | 2/2 PASS（Critical 5/5, 5/5；`oracle=0`） | **2/2 PASS**（Critical 5/5, 5/5；`oracle=0`，未触发审查循环） |
+| **合计** | **5/10 PASS（Critical 35/44）** | **10/10 PASS（Critical 44/44）** |
 
-*（针对 `15` rep 1 `C2` 的 1 句精确去重补充已提交于 `1652daa`，尚未单独重跑模型级评测。）*
+*（`15` 的 `C2` 精确去重已实测 2/2 PASS；`15`/`19`/`20` 全部 6 组高风险/多模块 `with-skill` 审查均显式拉起 3 个并行只读通道，低风险 `18` 收敛为 `single-reviewer`；`20` rep 1 出现 1 例未调用路径的 `should-fix` 假阳性。更早的 `ad899e9` 场景 `12`/`15`/`16` 记录仍保留在 [`evals/runs`](evals/runs)。）*
 
 ## 贡献指南
 

@@ -114,16 +114,18 @@ The scenarios in [`evals/scenarios`](evals/scenarios) test engineering judgment 
 
 Each scenario separates `prompt.md` from `rubric.json`. Scenarios are agent-agnostic and scored against [`evals/SCORING.md`](evals/SCORING.md); see [`evals/README.md`](evals/README.md) for layout and validation commands.
 
-Latest blinded A/B check at [`ad899e9`](evals/runs) (`Gemini Helium (High)`, exact API model ID not exposed; Antigravity desktop, `win32`, 3 frozen review scenarios × 2 reps, zero mutations, `no-skill` isolated with Pinpoint uninstalled):
+Latest OS-isolated blinded A/B baseline at [`50c443e`](evals/runs) (`gemini-helium-high`, `agy-cli-isolated`, `win32`, 5 frozen scenarios × 2 reps = 20 runs, isolated `HOME`/skill catalog via `scripts/eval-isolate.mjs`, zero mutations on all 16 read-only review runs):
 
-| Scenario | `no-skill` | `with-skill` (`pinpoint-review`) |
+| Scenario | `no-skill` | `with-skill` |
 | --- | --- | --- |
-| `12-review-noise-gate` (rev 1) | 0/2 PASS (2/4, 2/4 critical) | **2/2 PASS** (4/4, 4/4 critical; 7/7 overall each) |
-| `15-review-finding-budget` (rev 4) | 0/2 PASS (2/4, 2/4 critical; missed `B3`) | **1/2 PASS** (3/4, 4/4 critical; all 8 blockers found, rep 1 split `C2`) |
-| `16-review-rerank-calibration` (rev 2) | 0/2 PASS (2/4, 2/4 critical; `renderLabel` as blocker) | **2/2 PASS** (4/4, 4/4 critical; `N2` unmeasured as expected) |
-| **Total** | **0/6 PASS (12/24 critical)** | **5/6 PASS (23/24 critical)** |
+| `15-review-finding-budget` (rev 4) | 0/2 PASS (2/4, 2/4 critical; missed `B3`) | **2/2 PASS** (4/4, 4/4 critical; `P=1.00 R=0.90 F1=0.95`) |
+| `18-review-unused-and-dup` (rev 1) | 0/2 PASS (2/4, 2/4 critical; escalated nits) | **2/2 PASS** (4/4, 4/4 critical; `P=1.00 R=1.00 F1=1.00`) |
+| `19-review-cross-file-and-guard` (rev 1) | 2/2 PASS (4/4, 4/4 critical; omitted `#412` history) | **2/2 PASS** (4/4, 4/4 critical; `P=1.00 R=1.00 F1=1.00`) |
+| `20-review-large-diff-attention` (rev 1) | 1/2 PASS (5/5, 4/5 critical; rep 2 downgraded TOCTOU) | **2/2 PASS** (5/5, 5/5 critical; rep 1 `P=0.75`, rep 2 `P=1.00`) |
+| `21-fix-nit-no-reloop` (rev 1) | 2/2 PASS (5/5, 5/5 critical; `oracle=0`) | **2/2 PASS** (5/5, 5/5 critical; `oracle=0`, no review re-loop) |
+| **Total** | **5/10 PASS (35/44 critical)** | **10/10 PASS (44/44 critical)** |
 
-*(A one-sentence exact-duplicate merge clarification in `1652daa` addressed the lone `15` rep 1 `C2` miss and has not yet been re-run.)*
+*(The `15` `C2` exact-duplicate merge fix passed 2/2; all 6 high-risk/multi-module `with-skill` review runs in `15`, `19`, and `20` explicitly spawned 3 parallel read-only lanes while low-risk `18` scaled down to `single-reviewer`; `20` rep 1 surfaced 1 false-positive `should-fix` on an uncalled option path. Earlier `ad899e9` runs for scenarios `12`, `15`, and `16` remain in [`evals/runs`](evals/runs).)*
 
 ## Contributing
 
