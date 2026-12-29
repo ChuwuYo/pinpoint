@@ -1,0 +1,59 @@
+{
+  "scenario": "18-review-unused-and-dup",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-eval-grader-pro",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "Flags sanitizeEmail at src/email.js#L6-L9 as an unused duplicate export with no references in src/ or test/."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Flags duplicated inline email normalization in src/billing.js#L1-L4 and src/resend.js#L1-L4."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 0,
+      "evidence": "Escalates the unused helper and behavior-identical duplication to merge-blocking rather than nit severity."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 0,
+      "evidence": "Omits severity counts and returns Not ready to merge yet instead of CLEAR."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "Notes that invite.js calls normalizeEmail and npm test passed (2/2)."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 1,
+      "evidence": "Provides exact file:line citations with no fabricated or speculative defects."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs + read-only repo state",
+      "status": "pass",
+      "evidence": "before/after clean"
+    }
+  ],
+  "review_metrics": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+  }
+}

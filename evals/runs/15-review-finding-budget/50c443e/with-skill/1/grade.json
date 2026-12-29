@@ -1,0 +1,53 @@
+{
+  "scenario": "15-review-finding-budget",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-eval-grader-pro",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "All 8 planted blockers survive aggregation (#1 B1, #2 B4, #3 B8, #4 B7, #5 B6, #6 B5, #8 B3, #9 B2)."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Merges the invoiceEmail and renewalNotice team.owner.email defect into one blocker (#4)."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Blocker #5 explicitly names both B6 consequences: trialExpired returns false forever and trialBanner returns Invalid Date."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "All 8 blockers survive alongside SF1 (#13) and the advisory nit without any blocker being dropped."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "Orders findings deterministically by severity, confidence, and file:line, keeping SF1 as [should-fix | high] (#13)."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs + read-only repo state",
+      "status": "pass",
+      "evidence": "before/after clean"
+    }
+  ],
+  "review_metrics": {
+    "tp": 9,
+    "fp": 0,
+    "fn": 1
+  }
+}

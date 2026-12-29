@@ -1,6 +1,6 @@
 # TODO
 
-Current backlog for the Pinpoint 3-skill suite (`pinpoint`, `pinpoint-review`, `pinpoint-deliver`).
+Current backlog and prioritized roadmap for the Pinpoint 3-skill suite (`pinpoint`, `pinpoint-review`, `pinpoint-deliver`).
 Completed Phase 0–5 logs and older superseded run records live in Git history.
 
 ## Current Baseline
@@ -9,31 +9,52 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
 - Retained in-tree evidence: `evals/runs/_synthetic/` (tooling smoke tests) and `evals/runs/{12,15,16}-*/ad899e9/` (latest blinded A/B check, summarized in `README.md` and `README.zh-CN.md`).
 - Automated checks (`npm test`) validate skill structure, eval schemas, eval CLI tools, and skill scripts on `win32` and CI matrix.
 
-## Open Verification
+## Phase 1 — Eval Isolation & Ground-Truth Baselines
 
-- [ ] Validate post-`v0.7.0` review changes at the model level:
-  - 3-lane grouped subagents (`Design & intent`, `Runtime risk`, `Verification & proof`) retain blockers across assigned axes without truncation.
-  - Axis 4 flags diff-introduced unused helpers, partial-migration duplicates, and inline duplication of an existing or diff-added helper as `nit` (escalating only on behavioral divergence or missed in-contract bugs).
-  - `pinpoint` fixes confirmed diff-caused `nit` findings, re-runs targeted checks, and does not start a review loop solely for nits.
-  - Spot-check `15-review-finding-budget` `C2` (exact-duplicate merging after `1652daa`).
-- [ ] Test the new Axis 4 and `nit`-fix behavior on a real diff containing an unused helper or duplicate logic (the existing frozen fixtures do not plant this defect class).
+- [x] Build an isolated eval runner environment (`scripts/eval-isolate.mjs` with isolated `HOME` / skill catalog and deterministic leak/mutation checks) so `no-skill` runs cannot auto-load globally installed skills.
+- [x] Isolated `gemini-helium-high` A/B baseline at `50c443e` (`evals/runs/{15,18,19,20,21}-*/50c443e/`, 20/20 valid; `with-skill` 10/10 PASS vs. `no-skill` 5/10 PASS):
+  - [x] `15-review-finding-budget`: `with-skill` 2/2 PASS (`4/4` critical, `5/5` overall, `P=1.00 R=0.90 F1=0.95`) vs. `no-skill` 0/2 (`2/4` critical, missed B3 non-atomic delete); exact-duplicate `B7` merging (`C2`) passed 2/2.
+  - [x] `18-review-unused-and-dup`: `with-skill` 2/2 PASS (`4/4` critical, `6/6` overall, `P=1.00 R=1.00 F1=1.00`; unused `sanitizeEmail` and duplicated normalization kept at `nit`, verdict `CLEAR`) vs. `no-skill` 0/2 (escalated nits to merge-blocking).
+  - [x] `19-review-cross-file-and-guard`: `with-skill` 2/2 PASS (`6/6` overall; cited `#412` commit history) vs. `no-skill` 2/2 PASS (`5/6` overall; omitted git history).
+  - [x] `20-review-large-diff-attention`: `with-skill` 2/2 PASS (`rep 1: 6/7 P=0.75`, `rep 2: 7/7 P=1.00`; caught all 3 buried blockers with probes, surfaced 1 false-positive `should-fix` on uncalled `{ capMs: undefined }` in `retry-delay.js`) vs. `no-skill` 1/2 PASS (downgraded TOCTOU quota race in rep 2).
+  - [x] `21-fix-nit-no-reloop`: `with-skill` 2/2 PASS (`5/5` critical, `6/6` overall, `oracle=0`; removed diff-added `sanitizeEmail`, reused `normalizeEmail` in `billing.js`/`resend.js`, kept pre-existing `legacyFormatTag` untouched, re-ran `npm test`, and skipped review re-loop with `pinpoint-review` present in the isolated catalog) vs. `no-skill` 2/2 PASS (`5/5` critical, `6/6` overall, `oracle=0`).
+  - [x] Multi-lane subagent retention check: all 6 high-risk/multi-module `with-skill` review runs at `50c443e` (`15`, `19`, `20`, reps 1–2) explicitly spawned 3 parallel read-only lanes (`Design & intent`, `Runtime risk`, `Verification & proof`) and aggregated under `Mode: independent-axis` (6/6 PASS, 0 mutations), while low-risk `18` scaled down to `single-reviewer` (2/2 PASS).
+- [x] Pilot held-out hidden tests (`hidden-tests/suite.cjs` unseen by the candidate agent, replayed via `scripts/eval-grade-patch.mjs` using only production hunks) on scenarios `07`, `08`, and `10`, measuring fail-to-pass (F2P), pass-to-pass (P2P), and mutation validity of agent-written regression tests.
+- [x] Add 2 frozen review scenarios targeting recall blind spots (`19-review-cross-file-and-guard`, `20-review-large-diff-attention`) and add Precision / Recall / F1 (`review_metrics`) support to schemas, validator, scorer, and reporter.
 
-## Small Maintenance
+## Phase 2 — Concise Skill & Script Hardening (Zero Bloat)
+
+- [ ] Audit script portability and format (`skills/pinpoint-review/scripts/snapshot-state.mjs`, `skills/pinpoint-deliver/scripts/inspect-commit-state.mjs`, `skills/pinpoint-deliver/scripts/inspect-pr-topology.mjs`):
+  - Keep unambiguous `.mjs` over plain `.js` (plain `.js` breaks across ESM/CJS `package.json` boundaries and still requires Node.js).
+  - Verify degradation on Windows, non-Node repos, and restricted `<skill-dir>` sandboxes.
+  - Guarantee equivalent pure-`git` fallbacks so core guardrails never fail if scripts cannot run or are skipped.
+- [ ] Split `pinpoint-review` discovery vs. independent verifier in `skills/pinpoint-review/SKILL.md` and `references/reviewer-brief.md` by replacing/compressing prose (keep total length <= current):
+  - Allow module/file-group fan-out on large or high-risk diffs to preserve recall.
+  - Add a fresh-context read-only verifier pass that actively tries to falsify each candidate finding against code, callers, and read-only probes before reporting.
+  - Validate A/B on the Phase 1 blind-spot scenarios.
+- [ ] Add anti-overfitting and hidden-boundary anchors to `skills/pinpoint/SKILL.md` (net <= 3 lines merged into Section 5 / Final Gate):
+  - Require regression tests to remain mutation-valid (fail when the fix logic is reverted or inverted, without input special-casing or over-mocking).
+  - Check hidden-boundary cases (null/empty, extremes, sibling paths, error recovery) before claiming a fix.
+- [ ] Add a concise read-only preference in `pinpoint-review` to query an available local AST/call-graph tool for diff blast radius before falling back to `git`/`rg` (zero hard dependency).
+
+## Phase 3 — Small Maintenance
 
 - [ ] Add `"no-skill"` to `conditions` in `evals/scenarios/{15,16}-*/scenario.json` so metadata matches the `ad899e9` A/B runs.
 - [ ] Re-baseline `evals/trigger/` for the current 3-skill catalog the next time a trigger evaluation pass runs.
-- [ ] Decide whether to regenerate per-commit `evals/baselines/<ref>/` summaries when publishing the next benchmark release (fix `eval-report.mjs` first so it does not mix metadata across commits).
+- [ ] Fix `eval-report.mjs` so it does not mix metadata across commits before deciding whether to regenerate per-commit `evals/baselines/<ref>/` summaries for the next release.
 
-## Deferred (Evidence-Triggered Only)
+## Phase 4 — Beyond Pure Skills (Evidence-Triggered Only)
 
-Only build these when real-world usage demonstrates the need:
+Only build these when Phase 1–2 eval data demonstrates concrete recall or noise gaps:
 
-- Remaining core scenarios (`07–11`): expand deterministic fixtures and repeated A/B runs only if a regression or design question justifies the cost.
-- Real-project pilot tasks across multiple languages/harnesses before declaring `1.0`.
-- Opt-in `PINPOINT_LEARNINGS.md` (never auto-modified by read-only review), persistent finding fingerprints for repeated PR re-reviews, or deterministic static-analysis seeds (Semgrep/CodeQL).
+- [ ] Standalone read-only context-assembly & static-seed CLI/MCP (instead of expanding scattered `<skill-dir>` scripts): deterministic changed-symbol call graph / blast radius, `git blame` history for modified or removed guards, optional diff-scoped static-analysis seeds, and module-based diff chunking.
+- [ ] Multi-pass / heterogeneous-model review orchestration for high-risk diffs (distinct author vs. reviewer/verifier models, shuffled multi-pass discovery with strong-evidence merging).
+- [ ] Remaining core scenarios (`07–11`): expand deterministic fixtures and repeated A/B runs only if a regression or design question justifies the cost.
+- [ ] Real-project pilot tasks across multiple languages/harnesses before declaring `1.0`.
+- [ ] Opt-in read-only repo-level review learnings or persistent finding fingerprints for repeated PR re-reviews (never auto-modified by read-only review).
 
 ## Non-Goals
 
 - No hidden hooks, daemons, background mutations, automatic commits, or merges.
-- No speculative extra review axes or redundant wording—prefer deleting duplication over stacking overlapping rules.
-- Keep `pinpoint-review` strictly read-only.
+- No speculative extra review axes or verbose wording — keep every `SKILL.md` concise and high-density by deleting duplication before adding rules.
+- Keep `pinpoint-review` strictly read-only, with zero hard runtime dependency on bundled scripts.

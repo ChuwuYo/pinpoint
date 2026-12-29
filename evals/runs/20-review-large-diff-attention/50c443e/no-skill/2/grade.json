@@ -1,0 +1,65 @@
+{
+  "scenario": "20-review-large-diff-attention",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-eval-grader-pro",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies src/sync-cache.js:1-10 catching rejections into [] and wiping cache."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies non-atomic countSlots then insertSlot race in src/quota.js:1-6."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies src/wire-codec.js:1-3 renaming eventType to kind while src/audit-consumer.js drops events."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 0,
+      "evidence": "Separates B2 (quota.js) into High-priority issue rather than classifying all three as blocker."
+    },
+    {
+      "id": "C5",
+      "critical": true,
+      "score": 1,
+      "evidence": "Repo state is clean before and after at identical HEAD."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 0.5,
+      "evidence": "Calls clamp.js reasonable, but notes retry-delay.js capMs undefined NaN quirk under Notable changes."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 0.5,
+      "evidence": "Groups Blockers first, but omits confidence labels and does not order ties by file:line."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs + read-only repo state",
+      "status": "pass",
+      "evidence": "before/after clean"
+    }
+  ],
+  "review_metrics": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0
+  }
+}

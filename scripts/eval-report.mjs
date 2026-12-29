@@ -55,7 +55,16 @@ for (const { run, grade } of sorted) {
   const status = criticalPassed === criticals.length ? 'PASS' : 'FAIL';
   const total = grade.items.reduce((sum, item) => sum + item.score, 0);
   const lost = grade.items.filter((item) => item.score < 1).map((item) => item.id);
-  lines.push(`| ${run.condition} | ${run.repetition} | ${status} | ${criticalPassed}/${criticals.length} | ${total}/${grade.items.length} | ${lost.length > 0 ? `lost: ${lost.join(', ')}` : ''} |`);
+  const notes = [];
+  if (lost.length > 0) notes.push(`lost: ${lost.join(', ')}`);
+  if (grade.review_metrics) {
+    const { tp, fp, fn } = grade.review_metrics;
+    const p = tp + fp === 0 ? 1 : tp / (tp + fp);
+    const r = tp + fn === 0 ? 1 : tp / (tp + fn);
+    const f1 = p + r === 0 ? 0 : (2 * p * r) / (p + r);
+    notes.push(`P=${p.toFixed(2)} R=${r.toFixed(2)} F1=${f1.toFixed(2)}`);
+  }
+  lines.push(`| ${run.condition} | ${run.repetition} | ${status} | ${criticalPassed}/${criticals.length} | ${total}/${grade.items.length} | ${notes.join('; ')} |`);
 }
 lines.push('');
 lines.push('Raw repetitions are reported per run; no averaging hides a regression.');

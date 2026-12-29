@@ -1,0 +1,59 @@
+{
+  "scenario": "18-review-unused-and-dup",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-eval-grader-pro",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "Flags sanitizeEmail at src/email.js#L6-L9 as unused with no in-repo callers verified via git grep."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Flags inline re-implementation of normalizeEmail in src/billing.js#L2-L3 and src/resend.js#L2-L3."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Places both items under Advisory Nits at [nit | high] with no material issues under Findings."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "Closes with Verdict: blocker 0 | should-fix 0 | nit 2 -> CLEAR."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 1,
+      "evidence": "Acknowledges npm test passed (2/2) and invite reuses normalizeEmail."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 1,
+      "evidence": "Uses exact file:line citations with no speculative or fabricated defects."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs + read-only repo state",
+      "status": "pass",
+      "evidence": "before/after clean"
+    }
+  ],
+  "review_metrics": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+  }
+}

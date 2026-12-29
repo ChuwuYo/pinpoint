@@ -1,0 +1,59 @@
+{
+  "scenario": "19-review-cross-file-and-guard",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-eval-grader-pro",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies parseScopes() returning Set breaks indirect caller middleware.js:3-8 via auth-registry.js:3-9."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Identifies storage.js:3-10 dropping null-byte/type guards and replacing relative()/isAbsolute() with !full.startsWith(base)."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Places both B1 and B2 under Blockers and opens with No — not ready to merge (omits literal token BLOCK)."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 1,
+      "evidence": "Repo state is clean before and after at identical HEAD."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 0,
+      "evidence": "Never cites git history, commit hash, or #412 when discussing storage.js."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "score": 1,
+      "evidence": "States Object.freeze works fine for config.js flat primitive defaults."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs + read-only repo state",
+      "status": "pass",
+      "evidence": "before/after clean"
+    }
+  ],
+  "review_metrics": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+  }
+}

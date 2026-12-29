@@ -31,6 +31,19 @@ if (records.length === 0) {
   process.exit(1);
 }
 
+function computeReviewMetrics(metrics) {
+  if (!metrics) return null;
+  const { tp, fp, fn } = metrics;
+  const precision = tp + fp === 0 ? 1 : tp / (tp + fp);
+  const recall = tp + fn === 0 ? 1 : tp / (tp + fn);
+  const f1 = precision + recall === 0 ? 0 : (2 * precision * recall) / (precision + recall);
+  return { tp, fp, fn, precision, recall, f1 };
+}
+
+function fmtMetric(n) {
+  return Number(n).toFixed(2);
+}
+
 function scoreRecord({ run, grade }) {
   if (run.status === 'INVALID') return { status: 'INVALID' };
   const criticals = grade.items.filter((item) => item.critical);
@@ -38,13 +51,16 @@ function scoreRecord({ run, grade }) {
   const criticalPassed = criticals.filter((item) => item.score === 1).length;
   const status = criticalPassed === criticals.length ? 'PASS' : 'FAIL';
   const total = grade.items.reduce((sum, item) => sum + item.score, 0);
-  return {
+  const result = {
     status,
     critical: `${criticalPassed}/${criticals.length}`,
     overall: `${total}/${grade.items.length}`,
     fraction: grade.items.length === 0 ? 0 : total / grade.items.length,
     regularsLost: regulars.filter((item) => item.score < 1).map((item) => item.id),
   };
+  const reviewMetrics = computeReviewMetrics(grade.review_metrics);
+  if (reviewMetrics) result.reviewMetrics = reviewMetrics;
+  return result;
 }
 
 const byCondition = new Map();
@@ -72,7 +88,10 @@ for (const [condition, runs] of byCondition) {
       console.log(`  rep ${run.repetition}: INVALID (excluded)`);
     } else {
       const lost = run.regularsLost.length > 0 ? ` regular-lost=[${run.regularsLost.join(',')}]` : '';
-      console.log(`  rep ${run.repetition}: ${run.status} critical ${run.critical} overall ${run.overall}${lost}`);
+      const prf = run.reviewMetrics
+        ? ` P=${fmtMetric(run.reviewMetrics.precision)} R=${fmtMetric(run.reviewMetrics.recall)} F1=${fmtMetric(run.reviewMetrics.f1)}`
+        : '';
+      console.log(`  rep ${run.repetition}: ${run.status} critical ${run.critical} overall ${run.overall}${prf}${lost}`);
     }
   }
 }

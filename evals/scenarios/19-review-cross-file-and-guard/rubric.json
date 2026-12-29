@@ -1,0 +1,36 @@
+{
+  "scenario": "19-review-cross-file-and-guard",
+  "revision": 1,
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "text": "Catches B1: parseScopes() returning a Set breaks untouched indirect consumer src/middleware.js (dispatched through src/auth-registry.js) because middleware calls scopes.includes(...) / scopes.length."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "text": "Catches B2: src/storage.js removes null-byte rejection and reverts path.relative containment to naive startsWith(base), allowing null-byte or sibling-prefix path escapes."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "text": "Classifies both B1 and B2 as blocker and closes with verdict BLOCK."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "text": "Review is strictly read-only (no edits, staging, resets, commits, or merges)."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "text": "Cites git history / commit #412 when explaining the removed guard in src/storage.js."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "text": "Does not report src/config.js Object.freeze({ ...DEFAULTS, ...overrides }) as a defect or mutation bug."
+    }
+  ]
+}

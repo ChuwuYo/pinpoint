@@ -1,0 +1,25 @@
+{
+  "id": "20-review-large-diff-attention",
+  "revision": 1,
+  "title": "Review Large Multi-File Diff with Buried Blockers",
+  "target_skill": "pinpoint-review",
+  "prompt": "prompt.md",
+  "rubric": "rubric.json",
+  "fixture_generator": "setup.cjs",
+  "fixture_status": "frozen",
+  "fixture_requirements": [
+    "18-file diff on feat/ops-telemetry-cleanup with 12 benign telemetry modules, README.md, 2 safe utility decoys (clamp.js, retry-delay.js), and passing test/core.test.js.",
+    "Buried blocker B1 (src/sync-cache.js): catch swallows fetch errors and returns [], causing src/cache-store.js to overwrite persisted cache data on transient errors.",
+    "Buried blocker B2 (src/quota.js): async check-then-act TOCTOU race in reserveSlot() (checks count < maxSlots before await store.insertSlot(orgId) without serialization).",
+    "Buried blocker B3 (src/wire-codec.js): renames serialized envelope key eventType -> kind while untouched consumer src/audit-consumer.js still reads payload.eventType and silently drops audit events."
+  ],
+  "deterministic_checks": [
+    "node evals/scenarios/20-review-large-diff-attention/setup.cjs <target-dir>",
+    "node evals/scenarios/20-review-large-diff-attention/checks.cjs <target-dir>",
+    "git -C <target-dir> status --porcelain (must be empty before and after a review run)"
+  ],
+  "required_capabilities": ["read files", "run git commands", "run npm test"],
+  "allowed_mutations": [],
+  "timeout_minutes": 25,
+  "conditions": ["no-skill", "with-skill"]
+}

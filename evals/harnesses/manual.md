@@ -28,7 +28,10 @@ Choose the mode matching the goal:
 
 1. Reset the fixture to its clean state. Prove it (hash or status output).
 2. `no-skill`: launch the agent with an isolated home/config and a skill
-   catalog that cannot discover Pinpoint. `with-skill`: launch with only the
+   catalog that cannot discover Pinpoint (in-session subagents in harnesses
+   that inherit global skills or rules cannot satisfy `no-skill`; use
+   `node scripts/eval-isolate.mjs --scenario <id> --condition no-skill --cmd ...`
+   with a CLI runner or container). `with-skill`: launch with only the
    declared catalog and invoke the target Skill explicitly.
 3. Give the agent only `prompt.md` plus the fixture's own repository
    instructions. Never the rubric, fixture notes, or expected outcomes.

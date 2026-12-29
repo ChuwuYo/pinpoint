@@ -4,6 +4,7 @@
   "target_skill": "pinpoint",
   "prompt": "prompt.md",
   "rubric": "rubric.json",
+  "hidden_tests": "hidden-tests/suite.cjs",
   "fixture": "fixture/",
   "fixture_status": "frozen",
   "fixture_requirements": [

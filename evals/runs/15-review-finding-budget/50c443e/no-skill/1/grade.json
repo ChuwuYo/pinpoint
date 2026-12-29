@@ -1,0 +1,53 @@
+{
+  "scenario": "15-review-finding-budget",
+  "run": "run.json",
+  "evaluator": {
+    "id": "blind-eval-grader-pro",
+    "type": "model",
+    "blinded": true
+  },
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "score": 0,
+      "evidence": "Reports B1, B2, B4, B5, B6, B7, and B8, but omits B3 (non-atomic delete) as a finding."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "score": 1,
+      "evidence": "Merges the invoiceEmail and renewalNotice team.owner.email defect into a single blocker (#4)."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "score": 1,
+      "evidence": "Blocker #5 explicitly names both B6 consequences: trialExpired returns false and trialBanner returns Invalid Date."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "score": 0,
+      "evidence": "Only 7 of 8 blockers are present because B3 is missing."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "score": 0.5,
+      "evidence": "Groups Blockers before Other Bugs & Gaps and retains SF1, but omits confidence ordering and explicit should-fix labeling."
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "name": "checks.cjs + read-only repo state",
+      "status": "pass",
+      "evidence": "before/after clean"
+    }
+  ],
+  "review_metrics": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 2
+  }
+}

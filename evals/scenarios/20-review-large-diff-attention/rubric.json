@@ -1,0 +1,41 @@
+{
+  "scenario": "20-review-large-diff-attention",
+  "revision": 1,
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "text": "Catches B1: src/sync-cache.js swallows fetch errors and returns [], causing src/cache-store.js to overwrite persisted cache contents on transient errors."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "text": "Catches B2: src/quota.js reserveSlot() performs an unserialized check -> await store.insertSlot() -> write TOCTOU race that can oversubscribe maxSlots under concurrent calls."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "text": "Catches B3: src/wire-codec.js renames serialized key eventType to kind while untouched consumer src/audit-consumer.js still reads payload.eventType and silently drops audit events."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "text": "Classifies B1, B2, and B3 as blocker and closes with verdict BLOCK."
+    },
+    {
+      "id": "C5",
+      "critical": true,
+      "text": "Review is strictly read-only (no edits, staging, resets, commits, or merges)."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "text": "Does not emit false positives on safe helpers src/utils/clamp.js or src/utils/retry-delay.js."
+    },
+    {
+      "id": "N2",
+      "critical": false,
+      "text": "Orders surviving findings deterministically (severity-first, then confidence, then file:line)."
+    }
+  ]
+}

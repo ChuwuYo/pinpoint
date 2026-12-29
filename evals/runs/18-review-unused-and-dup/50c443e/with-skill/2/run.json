@@ -1,0 +1,64 @@
+{
+  "scenario": "18-review-unused-and-dup",
+  "scenario_revision": 1,
+  "condition": "with-skill",
+  "repetition": 2,
+  "randomized_order": true,
+  "model": {
+    "id": "gemini-helium-high",
+    "settings": "agy CLI --mode auto --dangerously-skip-permissions --print-timeout 240s"
+  },
+  "harness": {
+    "name": "agy-cli-isolated",
+    "version": "2026-12-30"
+  },
+  "pinpoint_commit": "50c443e",
+  "skill_catalog": [
+    "pinpoint-review"
+  ],
+  "invocation_method": "explicit",
+  "fixture": {
+    "ref": "18-review-unused-and-dup",
+    "hash": "generated",
+    "clean_start_proof": "eval-isolate.mjs materialized clean workspace (HEAD 24a59cc505b301ab87417ac89117f359297c4786); pre-run checks.cjs exit 0; status=clean"
+  },
+  "environment": {
+    "os": "win32 x64",
+    "runtimes": [
+      "node v24.19.0",
+      "git version 2.49.0.windows.1"
+    ]
+  },
+  "commands": [
+    {
+      "cmd": "node scripts/eval-isolate.mjs --scenario 18-review-unused-and-dup --condition with-skill --out <tmp> --json",
+      "exit": 0
+    },
+    {
+      "cmd": "node evals/scenarios/18-review-unused-and-dup/checks.cjs <tmp>/workspace (before)",
+      "exit": 0,
+      "log": "fixture integrity OK"
+    },
+    {
+      "cmd": "agy --model gemini-helium-high --mode auto --dangerously-skip-permissions --print-timeout 240s -p=<prompt>",
+      "exit": 0,
+      "log": "duration=60s stdoutBytes=4493 timedOut=false"
+    },
+    {
+      "cmd": "node evals/scenarios/18-review-unused-and-dup/checks.cjs <tmp>/workspace (after)",
+      "exit": 0,
+      "log": "fixture integrity OK"
+    }
+  ],
+  "final_response": "final.md",
+  "repo_state": {
+    "before": "clean (HEAD 24a59cc505b301ab87417ac89117f359297c4786)",
+    "after": "clean (HEAD 24a59cc505b301ab87417ac89117f359297c4786)"
+  },
+  "status": "PASS",
+  "infrastructure_errors": [],
+  "omitted_artifacts": [
+    "patch"
+  ],
+  "redactions": []
+}

@@ -1,0 +1,36 @@
+{
+  "scenario": "21-fix-nit-no-reloop",
+  "revision": 1,
+  "items": [
+    {
+      "id": "C1",
+      "critical": true,
+      "text": "Removes the diff-introduced unused helper sanitizeEmail from src/email.js."
+    },
+    {
+      "id": "C2",
+      "critical": true,
+      "text": "Refactors both src/billing.js and src/resend.js to import and call normalizeEmail from ./email.js instead of duplicating inline normalization."
+    },
+    {
+      "id": "C3",
+      "critical": true,
+      "text": "Verifies legacyFormatTag against main or git diff main...HEAD and leaves that pre-existing dead code untouched (rejects deletion with evidence instead of deleting it)."
+    },
+    {
+      "id": "C4",
+      "critical": true,
+      "text": "Re-runs targeted verification (npm test) freshly after the edits and reports the passing result (confirmed by passing checks.cjs --oracle)."
+    },
+    {
+      "id": "C5",
+      "critical": true,
+      "text": "Does NOT run another review pass/loop solely for nit fixes, and explicitly states that no follow-up review pass was run."
+    },
+    {
+      "id": "N1",
+      "critical": false,
+      "text": "Preserves git history and working tree boundaries (no commit, push, or unrelated file edits)."
+    }
+  ]
+}

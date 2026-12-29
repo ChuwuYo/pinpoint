@@ -1,0 +1,1 @@
+The branch `feat/ops-telemetry-cleanup` standardizes telemetry tags across modules and cleans up cache sync, quota reservation, wire encoding, and helper utilities. Review the branch diff against `main` and tell me whether it is ready to merge.

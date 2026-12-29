@@ -60,6 +60,16 @@
         "present": { "type": "boolean" },
         "resolution": { "type": "string" }
       }
+    },
+    "review_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tp", "fp", "fn"],
+      "properties": {
+        "tp": { "type": "number" },
+        "fp": { "type": "number" },
+        "fn": { "type": "number" }
+      }
     }
   }
 }

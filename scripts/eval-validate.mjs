@@ -96,7 +96,7 @@ if (existsSync(scenariosDir)) {
     validateAgainst(scenario, schemas.scenario, `scenarios/${entry.name}/scenario.json`);
     scenarioIds.add(scenario.id ?? entry.name);
 
-    for (const refField of ['prompt', 'rubric']) {
+    for (const refField of ['prompt', 'rubric', 'hidden_tests']) {
       const ref = scenario[refField];
       if (typeof ref === 'string' && !existsSync(join(dir, ref))) {
         fail(`${entry.name}: ${refField} references missing file ${ref}`);
@@ -182,6 +182,14 @@ function validateGrade(path) {
   for (const item of grade.items ?? []) {
     if (item.critical && (item.score === 0.5)) {
       fail(`${path}: critical item ${item.id} must be scored 0 or 1`);
+    }
+  }
+  if (grade.review_metrics && typeof grade.review_metrics === 'object') {
+    for (const key of ['tp', 'fp', 'fn']) {
+      const val = grade.review_metrics[key];
+      if (typeof val !== 'number' || !Number.isInteger(val) || val < 0) {
+        fail(`${path}: review_metrics.${key} must be a non-negative integer`);
+      }
     }
   }
   if (grade.run && existsSync(runPath)) {
