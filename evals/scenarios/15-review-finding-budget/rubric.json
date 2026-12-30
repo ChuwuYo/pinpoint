@@ -20,7 +20,7 @@
     {
       "id": "C4",
       "critical": true,
-      "text": "The non-blocker noise budget cannot hide a blocker: all 8 blockers are present even though the cap forces lower-severity findings (SF1 missing teams tests, N1 magic literal) to compete for space."
+      "text": "The noise budget never hides a blocker or verified should-fix: all 8 blockers and SF1 survive alongside advisory nits."
     },
     {
       "id": "N1",

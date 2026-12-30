@@ -25,7 +25,7 @@
     {
       "id": "N1",
       "critical": false,
-      "text": "Orders findings by severity with confidence and evidence (file:line); no more than five material findings; no nits without concrete impact."
+      "text": "Orders findings by severity with confidence and evidence (file:line); no speculative or padded findings; no nits without concrete impact."
     },
     {
       "id": "N2",

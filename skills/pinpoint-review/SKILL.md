@@ -91,8 +91,8 @@ Drop any finding scoring `0` on either axis and re-rank the rest.
 
 **Noise Budget:**
 
-- Report **every** blocker that survives the re-rank gate, even if total count exceeds five.
-- Cap `should-fix` and `nit` findings at **five combined**. When over the cap, drop nits first, then the lowest-confidence `should-fix`, never a blocker. Re-check candidates against the blocker definition before dropping.
+- Report **every** `blocker` and verified `should-fix` that survives deduplication and the re-rank gate—never cap or omit them by count.
+- Cap `nit` findings at **five**, keeping the highest-impact concrete nits and dropping only lower-impact nits when over the cap.
 - Acknowledge what holds up before listing findings, using the same evidence standard (check partial completion, concurrency, and ordering before praising any mechanism).
 - Never pad the list. When no material findings survive, state "no material issues" plainly.
 
