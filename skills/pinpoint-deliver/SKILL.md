@@ -12,7 +12,7 @@ metadata:
 
 Deliver reviewed changes in two strictly gated stages—local commit and remote PR publication—preserving unrelated work, repository contracts, and remote reviewer history.
 
-> **Iron Law:** Drafting never authorizes staging, committing, pushing, or opening a PR. Committing never authorizes pushing or opening a PR. Authorization is never inherited from earlier turns, code approval, or pre-staged files. Merging, history rewriting (`squash`, `rebase`, `amend`), and hook bypasses (`--no-verify`) are never in scope. Never overwrite newer remote reviewer commits from a stale local branch.
+> **Iron Law:** Drafting never authorizes committing, pushing, or opening a PR; committing never authorizes pushing or opening a PR; code approval or pre-staged files never authorize delivery. Once pushing an open non-default PR branch is authorized in the current session, verified follow-up fixes for CI failures or review feedback on that same branch may be committed and pushed without re-asking (never on default branches, never when new remote commits conflict). Merging, history rewriting (`squash`, `rebase`, `amend`), and hook bypasses (`--no-verify`) are never in scope.
 
 ## 1. Respect Language and Community
 
@@ -62,7 +62,7 @@ From the target repository directory, run `node <skill-dir>/scripts/inspect-pr-t
 
 ## Gotchas
 
-- **Treating code approval or commit auth as push/PR auth:** stop after the exact action authorized in the current request.
+- **Treating code approval or commit auth as push/PR auth:** stop after the authorized scope (follow-up CI/review pushes stay limited to the same already-authorized non-default PR branch).
 - **Staging everything blindly (`git add -A` / `git add .`):** always stage explicit paths or hunks to protect unrelated edits and secrets.
 - **Bypassing hooks or rewriting history:** `--no-verify`, `squash`, `rebase`, and `amend` of existing commits are never in scope; hook failures stop execution.
 - **Conflating a clean worktree with "nothing to draft":** draft PR prose from branch commits against the authoritative base even when the working tree is clean.
