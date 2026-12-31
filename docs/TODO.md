@@ -5,9 +5,9 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
 
 ## Current Baseline
 
-- Released version: `v0.7.0` (`7c1d19a`), followed by local wording, 3-lane review, and `nit`-handling updates (`4c3d0a5` + review fixes).
+- Released version: `v0.7.3` (`50c443e`), followed by Phase 1 isolated baselines, review noise-budget update (#4), script portability/pure-git fallbacks, concise Skill anchors, and eval tooling maintenance (`v0.7.4` prep; live LLM A/B re-runs deferred until `v0.8.0`).
 - Retained in-tree evidence: `evals/runs/_synthetic/` (tooling smoke tests), `evals/runs/{12,15,16}-*/ad899e9/` (earlier review A/B check), and `evals/runs/{15,18,19,20,21}-*/50c443e/` (latest OS-isolated blinded A/B baseline, summarized in `README.md` and `README.zh-CN.md`).
-- Automated checks (`npm test`) validate skill structure, eval schemas, eval CLI tools, and skill scripts on `win32` and CI matrix.
+- Automated checks (`npm test`) validate skill structure, eval schemas, eval CLI tools, and skill scripts locally on `win32` and on `ubuntu-latest` (Node 24) in CI.
 
 ## Phase 1 — Eval Isolation & Ground-Truth Baselines
 
@@ -24,24 +24,24 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
 
 ## Phase 2 — Concise Skill & Script Hardening (Zero Bloat)
 
-- [ ] Audit script portability and format (`skills/pinpoint-review/scripts/snapshot-state.mjs`, `skills/pinpoint-deliver/scripts/inspect-commit-state.mjs`, `skills/pinpoint-deliver/scripts/inspect-pr-topology.mjs`):
-  - Keep unambiguous `.mjs` over plain `.js` (plain `.js` breaks across ESM/CJS `package.json` boundaries and still requires Node.js).
-  - Verify degradation on Windows, non-Node repos, and restricted `<skill-dir>` sandboxes.
-  - Guarantee equivalent pure-`git` fallbacks so core guardrails never fail if scripts cannot run or are skipped.
+- [x] Audit script portability and format (`skills/pinpoint-review/scripts/snapshot-state.mjs`, `skills/pinpoint-deliver/scripts/inspect-commit-state.mjs`, `skills/pinpoint-deliver/scripts/inspect-pr-topology.mjs`):
+  - [x] Keep unambiguous `.mjs` over plain `.js` (plain `.js` breaks across ESM/CJS `package.json` boundaries and still requires Node.js).
+  - [x] Verify degradation on Windows, non-Node repos, and restricted `<skill-dir>` sandboxes.
+  - [x] Guarantee equivalent pure-`git` fallbacks so core guardrails never fail if scripts cannot run or are skipped.
 - [ ] Split `pinpoint-review` discovery vs. independent verifier in `skills/pinpoint-review/SKILL.md` and `references/reviewer-brief.md` by replacing/compressing prose (keep total length <= current):
   - Allow module/file-group fan-out on large or high-risk diffs to preserve recall.
   - Add a fresh-context read-only verifier pass that actively tries to falsify each candidate finding against code, callers, and read-only probes before reporting.
   - Validate A/B on the Phase 1 blind-spot scenarios.
-- [ ] Add anti-overfitting and hidden-boundary anchors to `skills/pinpoint/SKILL.md` (net <= 3 lines merged into Section 5 / Final Gate):
-  - Require regression tests to remain mutation-valid (fail when the fix logic is reverted or inverted, without input special-casing or over-mocking).
-  - Check hidden-boundary cases (null/empty, extremes, sibling paths, error recovery) before claiming a fix.
-- [ ] Add a concise read-only preference in `pinpoint-review` to query an available local AST/call-graph tool for diff blast radius before falling back to `git`/`rg` (zero hard dependency).
+- [x] Add anti-overfitting and hidden-boundary anchors to `skills/pinpoint/SKILL.md` (net <= 3 lines merged into Section 5 / Final Gate):
+  - [x] Require regression tests to remain mutation-valid (fail when the fix logic is reverted or inverted, without input special-casing or over-mocking).
+  - [x] Check hidden-boundary cases (null/empty, extremes, sibling paths, error recovery) before claiming a fix.
+- [x] Add a concise read-only preference in `pinpoint-review` to query an available local AST/call-graph tool for diff blast radius before falling back to `git`/`rg` (zero hard dependency).
 
 ## Phase 3 — Small Maintenance
 
-- [ ] Add `"no-skill"` to `conditions` in `evals/scenarios/{15,16}-*/scenario.json` so metadata matches the `ad899e9` A/B runs.
+- [x] Add `"no-skill"` to `conditions` in `evals/scenarios/{15,16}-*/scenario.json` so metadata matches the `ad899e9` A/B runs.
 - [ ] Re-baseline `evals/trigger/` for the current 3-skill catalog the next time a trigger evaluation pass runs.
-- [ ] Fix `eval-report.mjs` so it does not mix metadata across commits before deciding whether to regenerate per-commit `evals/baselines/<ref>/` summaries for the next release.
+- [x] Fix `eval-report.mjs` so it does not mix metadata across commits before deciding whether to regenerate per-commit `evals/baselines/<ref>/` summaries for the next release.
 
 ## Phase 4 — Beyond Pure Skills (Evidence-Triggered Only)
 

@@ -4,7 +4,7 @@ description: Inspect repo and remote state, draft commit messages and PR descrip
 license: MIT
 metadata:
   author: ChuwuYo
-  version: "0.7.3"
+  version: "0.7.4"
   suite: pinpoint
 ---
 
@@ -12,7 +12,7 @@ metadata:
 
 Deliver reviewed changes in two strictly gated stages—local commit and remote PR publication—preserving unrelated work, repository contracts, and remote reviewer history.
 
-> **Iron Law:** Drafting never authorizes staging, committing, pushing, or opening a PR. Committing never authorizes pushing or opening a PR. Authorization is never inherited from earlier turns, code approval, or pre-staged files. Merging, history rewriting (`squash`, `rebase`, `amend`), and hook bypasses (`--no-verify`) are never in scope. Never overwrite newer remote reviewer commits from a stale local branch.
+> **Iron Law:** Match actions to granted authority: drafting never authorizes staging, committing, or pushing; local commit never authorizes pushing or opening a PR; code approval and pre-staged files never authorize delivery. Verified follow-up updates to an open non-default PR branch authorized in this session stay in scope unless remote history conflicts or the user narrows it. Never merge, rewrite history (`squash`, `rebase`, `amend`), bypass hooks (`--no-verify`), or overwrite newer remote commits.
 
 ## 1. Respect Language and Community
 
@@ -27,7 +27,7 @@ Deliver reviewed changes in two strictly gated stages—local commit and remote 
 
 Run this stage when the request involves commit messages, staging, commit splitting, or creating a commit:
 
-From the target repository directory, run `node <skill-dir>/scripts/inspect-commit-state.mjs` ([scripts/inspect-commit-state.mjs](scripts/inspect-commit-state.mjs), when Node.js is available) or the equivalent `git` commands to inspect worktree state and detect active commit-validator configs:
+Run `node <skill-dir>/scripts/inspect-commit-state.mjs` ([scripts/inspect-commit-state.mjs](scripts/inspect-commit-state.mjs)) from the target repo, or use `git` directly to inspect staged, unstaged, and untracked changes, diff stats, recent commits, and active hook or commit-validator configs:
 
 1. **Establish the commit contract:** If a validator or hook checks commit messages, read its config first. Treat its rejection output as authoritative—do not guess variants or bypass it. Otherwise derive format, scopes, language, body style, and trailers from recent commits. Repo rules outrank this Skill.
 2. **Isolate scope:** Keep one coherent purpose per commit. Keep regression tests with the implementation they protect unless repo convention splits them. Include lockfiles, migrations, or generated files only when required. Exclude unrelated formatting, local artifacts, secrets (`.env`, keys, tokens), and unrelated edits.
@@ -45,7 +45,7 @@ From the target repository directory, run `node <skill-dir>/scripts/inspect-comm
 
 Run this stage when the request involves PR titles/bodies, fork or branch synchronization, pushing, PR creation, or reviewer responses:
 
-From the target repository directory, run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topology.mjs](scripts/inspect-pr-topology.mjs), when Node.js is available) or the equivalent `git` commands to verify branch, remotes, PR templates, and base:
+Run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topology.mjs](scripts/inspect-pr-topology.mjs)) from the target repo, or use `git` directly to inspect branch tracking, remotes, ahead/behind counts, commits and diff against the base, worktree state, and PR templates:
 
 1. **Establish publication state:** Read the contribution guide, PR template, reviewer feedback, and linked issue. Identify the authoritative base and contributor remote from `git remote -v` (never assume `origin/main`). Fetch current refs when online and inspect every commit and the full diff against the base. Preserve newer remote reviewer/automation commits—never force-push stale history over them. Stop and report base drift rather than rebasing or merging it inside this Skill.
 2. **Write title and evidence-backed body:** Follow repo title conventions, describing semantic behavior instead of filenames. Omit closing syntax from titles unless required. Adapt the body to the repo's PR template and change size—a small change needs only a tight summary and `Testing`, while larger changes can expand into separate headings. Never drop real details, risks, preserved behavior, or gaps:
@@ -62,7 +62,7 @@ From the target repository directory, run `node <skill-dir>/scripts/inspect-pr-t
 
 ## Gotchas
 
-- **Treating code approval or commit auth as push/PR auth:** stop after the exact action authorized in the current request.
+- **Overstepping granted authority:** stop at the authorized stage (draft, local commit, or PR branch); follow-up updates stay within an open, session-authorized non-default PR branch, never default branches.
 - **Staging everything blindly (`git add -A` / `git add .`):** always stage explicit paths or hunks to protect unrelated edits and secrets.
 - **Bypassing hooks or rewriting history:** `--no-verify`, `squash`, `rebase`, and `amend` of existing commits are never in scope; hook failures stop execution.
 - **Conflating a clean worktree with "nothing to draft":** draft PR prose from branch commits against the authoritative base even when the working tree is clean.

@@ -233,6 +233,61 @@ try {
   const prReport = run('eval-report.mjs', prTmp);
   assert.equal(prReport.status, 0);
   assert.ok(prReport.stdout.includes('P=0.67 R=0.67 F1=0.67'));
+
+  // 6. Verify eval-report.mjs pairs same-commit A/B conditions while separating commits and fixture hashes deterministically.
+  const multiDir = mkdtempSync(join(tmpdir(), 'pinpoint-report-multi-'));
+  try {
+    const fixtures = [
+      { commit: 'aaa1111', hash: 'abc', condition: 'no-skill', settings: 'default --disable-slash-commands' },
+      { commit: 'aaa1111', hash: 'abc', condition: 'with-skill', settings: 'default' },
+      { commit: 'bbb2222', hash: 'def', condition: 'with-skill', settings: 'default' },
+      { commit: 'bbb2222', hash: 'abc', condition: 'with-skill', settings: 'default' },
+    ];
+    for (const f of fixtures) {
+      const dir = join(multiDir, `${f.commit}-${f.hash}`, f.condition, '1');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'final.md'), 'ok\n', 'utf8');
+      writeFileSync(join(dir, 'run.json'), JSON.stringify({
+        scenario: '19-review-cross-file-and-guard',
+        scenario_revision: 1,
+        condition: f.condition,
+        repetition: 1,
+        randomized_order: false,
+        model: { id: 'test', settings: f.settings },
+        harness: { name: 'test', version: '1' },
+        pinpoint_commit: f.commit,
+        skill_catalog: f.condition === 'with-skill' ? ['pinpoint-review'] : [],
+        invocation_method: 'explicit',
+        fixture: { ref: 'main', hash: f.hash, clean_start_proof: 'clean' },
+        environment: { os: process.platform, runtimes: ['node'] },
+        commands: [],
+        final_response: 'final.md',
+        repo_state: { before: 'clean', after: 'clean' },
+        status: 'PASS',
+        infrastructure_errors: [],
+        omitted_artifacts: ['patch'],
+        redactions: [],
+      }), 'utf8');
+      writeFileSync(join(dir, 'grade.json'), JSON.stringify({
+        scenario: '19-review-cross-file-and-guard',
+        run: 'run.json',
+        evaluator: { id: 'test', type: 'human', blinded: true },
+        items: [{ id: 'C1', critical: true, score: 1, evidence: 'ok' }],
+        deterministic_checks: [],
+      }), 'utf8');
+    }
+    const multiReport = run('eval-report.mjs', multiDir);
+    assert.equal(multiReport.status, 0);
+    const sections = multiReport.stdout.split('\n\n---\n\n');
+    assert.equal(sections.length, 3);
+    assert.ok(sections[0].includes('- Pinpoint commit: aaa1111'));
+    assert.ok(sections[0].includes('default | default --disable-slash-commands'));
+    assert.ok(sections[0].includes('| no-skill |') && sections[0].includes('| with-skill |'));
+    assert.ok(sections[1].includes('- Pinpoint commit: bbb2222') && sections[1].includes('(abc)'));
+    assert.ok(sections[2].includes('- Pinpoint commit: bbb2222') && sections[2].includes('(def)'));
+  } finally {
+    rmSync(multiDir, { recursive: true, force: true });
+  }
 } finally {
   rmSync(prTmp, { recursive: true, force: true });
 }

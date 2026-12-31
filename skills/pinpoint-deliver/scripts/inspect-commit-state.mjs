@@ -38,13 +38,22 @@ function usage() {
   console.log('Usage: inspect-commit-state.mjs [--log-count 10]');
 }
 
-function runGit(args) {
+function runGit(args, { trim = true } = {}) {
   const res = spawnSync('git', args, { encoding: 'utf8' });
   return {
     ok: res.status === 0,
-    stdout: (res.stdout ?? '').trimEnd(),
-    stderr: (res.stderr ?? '').trimEnd(),
+    stdout: trim ? (res.stdout ?? '').trimEnd() : (res.stdout ?? ''),
+    stderr: (res.stderr || res.error?.message || '').trimEnd(),
+    errorCode: res.error?.code ?? null,
   };
+}
+
+function assertGitRepo(top) {
+  if (top.ok) return;
+  if (top.errorCode === 'ENOENT') {
+    throw new Error(`git executable not found: ${top.stderr}`);
+  }
+  throw new Error(`Not inside a git repository: ${top.stderr || 'git rev-parse failed'}`);
 }
 
 const SECRET_PATTERNS = [
@@ -72,12 +81,13 @@ try {
   }
 
   const top = runGit(['rev-parse', '--show-toplevel']);
-  if (!top.ok) {
-    throw new Error(`Not inside a git repository: ${top.stderr || 'git rev-parse failed'}`);
-  }
+  assertGitRepo(top);
 
   const branch = runGit(['rev-parse', '--abbrev-ref', 'HEAD']);
-  const status = runGit(['status', '--porcelain=v1', '-uall']);
+  const status = runGit(['status', '--porcelain=v1', '-uall', '-z'], { trim: false });
+  if (!status.ok) {
+    throw new Error(`git status failed: ${status.stderr || 'unknown error'}`);
+  }
   const stagedStat = runGit(['diff', '--cached', '--stat']);
   const unstagedStat = runGit(['diff', '--stat']);
   const worktrees = runGit(['worktree', 'list', '--porcelain']);
@@ -90,11 +100,13 @@ try {
   const untracked = [];
   const secretHazards = [];
 
-  for (const line of status.stdout ? status.stdout.split('\n') : []) {
-    if (line.length < 4) continue;
-    const x = line[0];
-    const y = line[1];
-    const file = line.slice(3).trim();
+  const parts = status.stdout ? status.stdout.split('\0') : [];
+  for (let i = 0; i < parts.length; i += 1) {
+    const entry = parts[i];
+    if (entry.length < 4) continue;
+    const x = entry[0];
+    const y = entry[1];
+    const file = entry.slice(3);
     if (x === '?' && y === '?') {
       untracked.push(file);
     } else {
@@ -102,6 +114,9 @@ try {
       if (y !== ' ') unstaged.push({ code: y, file });
     }
     if (isPotentialSecret(file)) secretHazards.push(file);
+    if (x === 'R' || x === 'C' || y === 'R' || y === 'C') {
+      i += 1;
+    }
   }
 
   const report = {
@@ -118,10 +133,10 @@ try {
     secretHazards,
     stagedStat: stagedStat.stdout || null,
     unstagedStat: unstagedStat.stdout || null,
-    worktreeCount: worktrees.ok ? worktrees.stdout.split('\n').filter((l) => l.startsWith('worktree ')).length : 1,
+    worktreeCount: worktrees.ok ? worktrees.stdout.split(/\r?\n/).filter((l) => l.startsWith('worktree ')).length : 1,
     hasSubmodules: Boolean(submodules.ok && submodules.stdout.trim()),
     commitValidators: findCommitValidators(top.stdout),
-    recentCommits: recentCommits.ok && recentCommits.stdout ? recentCommits.stdout.split('\n') : [],
+    recentCommits: recentCommits.ok && recentCommits.stdout ? recentCommits.stdout.split(/\r?\n/) : [],
   };
 
   console.log(JSON.stringify(report, null, 2));

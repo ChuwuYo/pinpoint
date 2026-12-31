@@ -17,8 +17,17 @@ function runGit(args) {
   return {
     ok: res.status === 0,
     stdout: (res.stdout ?? '').trimEnd(),
-    stderr: (res.stderr ?? '').trimEnd(),
+    stderr: (res.stderr || res.error?.message || '').trimEnd(),
+    errorCode: res.error?.code ?? null,
   };
+}
+
+function assertGitRepo(top) {
+  if (top.ok) return;
+  if (top.errorCode === 'ENOENT') {
+    throw new Error(`git executable not found: ${top.stderr}`);
+  }
+  throw new Error(`Not inside a git repository: ${top.stderr || 'git rev-parse failed'}`);
 }
 
 function usage() {
@@ -27,7 +36,10 @@ function usage() {
 
 function parseBaseArg(argv) {
   const idx = argv.indexOf('--base');
-  return idx !== -1 ? argv[idx + 1] ?? null : null;
+  if (idx === -1) return null;
+  const val = argv[idx + 1];
+  if (!val || val.startsWith('--')) throw new Error('Missing value for --base');
+  return val;
 }
 
 function detectDefaultBase(explicitBase) {
@@ -67,14 +79,15 @@ try {
   }
 
   const top = runGit(['rev-parse', '--show-toplevel']);
-  if (!top.ok) {
-    throw new Error(`Not inside a git repository: ${top.stderr || 'git rev-parse failed'}`);
-  }
+  assertGitRepo(top);
 
   const branch = runGit(['rev-parse', '--abbrev-ref', 'HEAD']);
   const upstream = runGit(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']);
   const remotes = runGit(['remote', '-v']);
   const status = runGit(['status', '--porcelain=v1']);
+  if (!status.ok) {
+    throw new Error(`git status failed: ${status.stderr || 'unknown error'}`);
+  }
   const base = detectDefaultBase(parseBaseArg(process.argv.slice(2)));
 
   let aheadBehind = null;
@@ -87,7 +100,7 @@ try {
       aheadBehind = { behind, ahead };
     }
     const log = runGit(['log', '--oneline', `${base}..HEAD`]);
-    if (log.ok && log.stdout) commits = log.stdout.split('\n');
+    if (log.ok && log.stdout) commits = log.stdout.split(/\r?\n/);
     const stat = runGit(['diff', '--stat', `${base}...HEAD`]);
     if (stat.ok) diffStat = stat.stdout || null;
   }
@@ -99,7 +112,7 @@ try {
     detectedBase: base,
     aheadBehindBase: aheadBehind,
     worktreeClean: !status.stdout.trim(),
-    remotes: remotes.ok && remotes.stdout ? remotes.stdout.split('\n') : [],
+    remotes: remotes.ok && remotes.stdout ? remotes.stdout.split(/\r?\n/) : [],
     prTemplates: findPrTemplates(top.stdout),
     commitsSinceBase: commits,
     diffStat,
