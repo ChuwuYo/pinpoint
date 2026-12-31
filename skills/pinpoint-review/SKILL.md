@@ -18,7 +18,7 @@ Challenge a completed change the way a hostile reviewer would, then prove or dis
 
 Before spawning any reviewer, validate the review scope and snapshot repository state at the aggregating agent (fail once here, never inside parallel reviewers):
 
-- From the target repo directory, run `node <skill-dir>/scripts/snapshot-state.mjs --snapshot [--base <ref>]` ([scripts/snapshot-state.mjs](scripts/snapshot-state.mjs), when Node.js and `<skill-dir>` are accessible). Otherwise run pure-git preflight directly (`git rev-parse --verify <base>`, `git diff --stat <base>...HEAD` or `git diff --stat` + `git diff --cached --stat`, and `git status --porcelain=v1 -uall`).
+- Run `node <skill-dir>/scripts/snapshot-state.mjs --snapshot [--base <ref>]` ([scripts/snapshot-state.mjs](scripts/snapshot-state.mjs)) from the target repo, or use `git` directly to verify the base ref resolves, the target diff (worktree or `base...HEAD`) is non-empty, and pre-review state is recorded.
 - If read-only execution cannot be guaranteed, compare repo state before and after review with `--verify` (or `git status --porcelain` + file hashes). Report any mutation.
 
 Assemble one neutral packet shared by every reviewer:
@@ -47,7 +47,7 @@ Challenge the change along each axis the diff can actually reach; exclude unreac
 
 1. **Intent and scope:** does the diff satisfy the stated intent? Quote the intent source behind each gap. Flag unrequested behavior as scope creep and challenge scope-outs backed only by unverified feasibility claims. Say explicitly if the stated intent itself looks wrong.
 2. **Ownership and root cause:** wrong ownership or root-cause assumption; fixing at a boundary that does not own the transition.
-3. **Blast radius:** wider runtime blast radius than claimed (callers, dispatch, config gates, event buses, concrete consumers). Prefer an available read-only local AST or call-graph tool for changed-symbol impact before falling back to `git`/`rg`.
+3. **Blast radius:** wider runtime blast radius than claimed (callers, dispatch, config gates, event buses, concrete consumers). Use read-only semantic or call-graph tools when available before text search.
    - Read full surrounding files across trust, auth, persistence, or concurrency boundaries—never just isolated hunks.
    - Look past symbol search (**Hyrum's Law**: wire/serialization formats, schemas, dependency behavior, multi-hop consumers) and verify the load-bearing safety fact.
    - **Chesterton's Fence:** check `git blame`/commit history before accepting altered or removed guards, validations, or fallbacks.
