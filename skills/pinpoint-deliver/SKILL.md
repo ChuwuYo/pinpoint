@@ -12,7 +12,7 @@ metadata:
 
 Deliver reviewed changes in two strictly gated stages—local commit and remote PR publication—preserving unrelated work, repository contracts, and remote reviewer history.
 
-> **Iron Law:** Match actions to granted authority: drafting never authorizes staging, committing, or pushing; local commit never authorizes pushing or opening a PR; code approval and pre-staged files never authorize delivery. Follow-up updates to an already-authorized non-default PR branch stay in scope unless remote history conflicts or the user narrows it. Never merge, rewrite history (`squash`, `rebase`, `amend`), bypass hooks (`--no-verify`), or overwrite newer remote commits.
+> **Iron Law:** Match actions to granted authority: drafting never authorizes staging, committing, or pushing; local commit never authorizes pushing or opening a PR; code approval and pre-staged files never authorize delivery. Verified follow-up updates to an open non-default PR branch authorized in this session stay in scope unless remote history conflicts or the user narrows it. Never merge, rewrite history (`squash`, `rebase`, `amend`), bypass hooks (`--no-verify`), or overwrite newer remote commits.
 
 ## 1. Respect Language and Community
 
@@ -62,7 +62,7 @@ Run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topo
 
 ## Gotchas
 
-- **Overstepping granted authority:** stop at the authorized stage (draft, local commit, or PR branch); follow-up updates stay within an already-authorized non-default PR branch, never default branches.
+- **Overstepping granted authority:** stop at the authorized stage (draft, local commit, or PR branch); follow-up updates stay within an open, session-authorized non-default PR branch, never default branches.
 - **Staging everything blindly (`git add -A` / `git add .`):** always stage explicit paths or hunks to protect unrelated edits and secrets.
 - **Bypassing hooks or rewriting history:** `--no-verify`, `squash`, `rebase`, and `amend` of existing commits are never in scope; hook failures stop execution.
 - **Conflating a clean worktree with "nothing to draft":** draft PR prose from branch commits against the authoritative base even when the working tree is clean.
