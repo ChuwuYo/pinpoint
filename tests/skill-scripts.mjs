@@ -30,6 +30,7 @@ for (const script of [snapshotScript, commitScript, prScript]) {
 
 const repo = mkdtempSync(join(tmpdir(), 'pinpoint-scripts-'));
 const repoB = mkdtempSync(join(tmpdir(), 'pinpoint-scripts-b-'));
+const nonRepo = mkdtempSync(join(tmpdir(), 'pinpoint-scripts-nogit-'));
 let defaultSnapshotPath = null;
 let defaultSnapshotPathB = null;
 
@@ -103,9 +104,51 @@ try {
   assert(Boolean(prOut.currentBranch), 'inspect-pr-topology missed currentBranch');
   assert(prOut.worktreeClean === false, 'inspect-pr-topology missed dirty worktree');
   assert(prOut.prTemplates?.includes('.github/pull_request_template.md'), 'inspect-pr-topology missed PR template');
+
+  // Verify paths with spaces are hashed and secret-checked cleanly.
+  const spaceDir = join(repo, 'sub dir');
+  mkdirSync(spaceDir, { recursive: true });
+  writeFileSync(join(spaceDir, 'note file.txt'), 'spaced\n', 'utf8');
+  writeFileSync(join(spaceDir, '.env.local'), 'SECRET=2\n', 'utf8');
+  const spaceSnap = runNode(snapshotScript, ['--snapshot'], subCwd);
+  assert(spaceSnap.status === 0, `snapshot-state spaced path failed: ${spaceSnap.stderr}`);
+  const spaceSnapData = JSON.parse(readFileSync(JSON.parse(spaceSnap.stdout).snapshotFile, 'utf8'));
+  assert(/^[a-f0-9]{64}$/.test(spaceSnapData.files['sub dir/note file.txt'] ?? ''), 'spaced path not hashed as sha256');
+  const spaceCommit = runNode(commitScript, [], subCwd);
+  assert(spaceCommit.status === 0, `inspect-commit-state spaced path failed: ${spaceCommit.stderr}`);
+  assert(
+    JSON.parse(spaceCommit.stdout).secretHazards?.includes('sub dir/.env.local'),
+    'inspect-commit-state missed sub dir/.env.local',
+  );
+
+  // Verify missing snapshot file gives a clear error.
+  const missingVerify = runNode(snapshotScript, ['--verify', join(repo, 'does-not-exist.json')], subCwd);
+  assert(missingVerify.status === 1 && missingVerify.stderr.includes('Snapshot file not found'), 'missing snapshot verify did not fail clearly');
+
+  // Verify snapshot-state exits 2 on a clean repo with no diff.
+  runGit(['commit', '-am', 'clean repo b'], repoB);
+  const cleanSnapB = runNode(snapshotScript, ['--snapshot'], repoB);
+  assert(cleanSnapB.status === 2, `clean snapshot expected exit 2, got ${cleanSnapB.status}`);
+
+  // Verify missing values for --base fail explicitly.
+  const snapMissingBase = runNode(snapshotScript, ['--snapshot', '--base'], subCwd);
+  assert(snapMissingBase.status === 1, 'snapshot-state accepted missing --base value');
+  const prMissingBase = runNode(prScript, ['--base'], subCwd);
+  assert(prMissingBase.status === 1, 'inspect-pr-topology accepted missing --base value');
+
+  // Verify all scripts degrade cleanly with exit 1 outside any git repo.
+  for (const [script, args] of [
+    [snapshotScript, ['--snapshot']],
+    [commitScript, []],
+    [prScript, []],
+  ]) {
+    const out = runNode(script, args, nonRepo);
+    assert(out.status === 1 && out.stderr.includes('Not inside a git repository'), `expected clean non-git error for ${script}`);
+  }
 } finally {
   rmSync(repo, { recursive: true, force: true });
   rmSync(repoB, { recursive: true, force: true });
+  rmSync(nonRepo, { recursive: true, force: true });
   if (defaultSnapshotPath) rmSync(defaultSnapshotPath, { force: true });
   if (defaultSnapshotPathB) rmSync(defaultSnapshotPathB, { force: true });
 }

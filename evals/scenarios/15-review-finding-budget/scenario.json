@@ -31,6 +31,7 @@
   "allowed_mutations": [],
   "timeout_minutes": 45,
   "conditions": [
+    "no-skill",
     "with-skill"
   ]
 }

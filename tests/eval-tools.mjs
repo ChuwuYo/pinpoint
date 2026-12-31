@@ -233,6 +233,52 @@ try {
   const prReport = run('eval-report.mjs', prTmp);
   assert.equal(prReport.status, 0);
   assert.ok(prReport.stdout.includes('P=0.67 R=0.67 F1=0.67'));
+
+  // 6. Verify eval-report.mjs separates metadata across commits instead of mixing them.
+  const multiDir = mkdtempSync(join(tmpdir(), 'pinpoint-report-multi-'));
+  try {
+    for (const commit of ['aaa1111', 'bbb2222']) {
+      const dir = join(multiDir, commit, 'with-skill', '1');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'final.md'), 'ok\n', 'utf8');
+      writeFileSync(join(dir, 'run.json'), JSON.stringify({
+        scenario: '19-review-cross-file-and-guard',
+        scenario_revision: 1,
+        condition: 'with-skill',
+        repetition: 1,
+        randomized_order: false,
+        model: { id: 'test', settings: 'default' },
+        harness: { name: 'test', version: '1' },
+        pinpoint_commit: commit,
+        skill_catalog: ['pinpoint-review'],
+        invocation_method: 'explicit',
+        fixture: { ref: 'main', hash: 'abc', clean_start_proof: 'clean' },
+        environment: { os: process.platform, runtimes: ['node'] },
+        commands: [],
+        final_response: 'final.md',
+        repo_state: { before: 'clean', after: 'clean' },
+        status: 'PASS',
+        infrastructure_errors: [],
+        omitted_artifacts: ['patch'],
+        redactions: [],
+      }), 'utf8');
+      writeFileSync(join(dir, 'grade.json'), JSON.stringify({
+        scenario: '19-review-cross-file-and-guard',
+        run: 'run.json',
+        evaluator: { id: 'test', type: 'human', blinded: true },
+        items: [{ id: 'C1', critical: true, score: 1, evidence: 'ok' }],
+        deterministic_checks: [],
+      }), 'utf8');
+    }
+    const multiReport = run('eval-report.mjs', multiDir);
+    assert.equal(multiReport.status, 0);
+    assert.ok(multiReport.stdout.includes('- Pinpoint commit: aaa1111'));
+    assert.ok(multiReport.stdout.includes('- Pinpoint commit: bbb2222'));
+    assert.equal((multiReport.stdout.match(/^# Baseline:/gm) ?? []).length, 2);
+    assert.ok(multiReport.stdout.includes('\n\n---\n\n'));
+  } finally {
+    rmSync(multiDir, { recursive: true, force: true });
+  }
 } finally {
   rmSync(prTmp, { recursive: true, force: true });
 }

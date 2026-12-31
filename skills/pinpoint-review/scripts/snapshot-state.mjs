@@ -10,7 +10,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
@@ -35,14 +35,35 @@ function runGit(args) {
     ok: res.status === 0,
     status: res.status ?? 1,
     stdout: (res.stdout ?? '').trimEnd(),
-    stderr: (res.stderr ?? '').trimEnd(),
+    stderr: (res.stderr || res.error?.message || '').trimEnd(),
   };
+}
+
+function parseStatusPath(raw) {
+  let filePath = raw.replace(/\r$/, '');
+  const arrowIdx = filePath.indexOf(' -> ');
+  if (arrowIdx !== -1) {
+    filePath = filePath.slice(arrowIdx + 4);
+  }
+  const trimmed = filePath.trim();
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).replace(/\\(["\\])/g, '$1');
+  }
+  return arrowIdx !== -1 ? trimmed : filePath;
 }
 
 function hashFile(repoRoot, filePath) {
   const abs = resolve(repoRoot, filePath);
-  if (!existsSync(abs)) return null;
-  const st = statSync(abs);
+  let st;
+  try {
+    st = lstatSync(abs);
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return null;
+    throw error;
+  }
+  if (st.isSymbolicLink()) {
+    return `symlink:${createHash('sha256').update(readlinkSync(abs)).digest('hex')}`;
+  }
   if (!st.isFile()) return `nonfile:${st.mode}`;
   return createHash('sha256').update(readFileSync(abs)).digest('hex');
 }
@@ -53,21 +74,15 @@ function captureState() {
     throw new Error(`Not inside a git repository: ${top.stderr || 'git rev-parse failed'}`);
   }
   const head = runGit(['rev-parse', '--verify', 'HEAD']);
-  const status = runGit(['status', '--porcelain=v1', '-uall']);
+  const status = runGit(['-c', 'core.quotepath=false', 'status', '--porcelain=v1', '-uall']);
   const stagedDiff = runGit(['diff', '--cached', '--raw']);
   const unstagedDiff = runGit(['diff', '--raw']);
 
   const files = {};
-  const lines = status.stdout ? status.stdout.split('\n') : [];
+  const lines = status.stdout ? status.stdout.split(/\r?\n/) : [];
   for (const line of lines) {
     if (line.length < 4) continue;
-    let filePath = line.slice(3).trim();
-    if (filePath.includes(' -> ')) {
-      filePath = filePath.split(' -> ').pop().trim();
-    }
-    if (filePath.startsWith('"') && filePath.endsWith('"')) {
-      filePath = filePath.slice(1, -1);
-    }
+    const filePath = parseStatusPath(line.slice(3));
     files[filePath] = hashFile(top.stdout, filePath);
   }
 
@@ -134,9 +149,13 @@ function parseArgs(argv) {
         opts.verify = DEFAULT_SNAPSHOT;
       }
     } else if (arg === '--base') {
-      opts.base = argv[++i] ?? null;
+      const val = argv[++i];
+      if (!val || val.startsWith('--')) throw new Error('Missing value for --base');
+      opts.base = val;
     } else if (arg === '--range') {
-      opts.range = argv[++i] ?? null;
+      const val = argv[++i];
+      if (!val || val.startsWith('--')) throw new Error('Missing value for --range');
+      opts.range = val;
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
@@ -159,6 +178,9 @@ try {
   } else if (opts.verify) {
     const after = captureState();
     const verifyFile = opts.verify === DEFAULT_SNAPSHOT ? defaultSnapshotFile(after.root) : opts.verify;
+    if (!existsSync(verifyFile)) {
+      throw new Error(`Snapshot file not found: ${verifyFile}. Run --snapshot first, or verify manually with git status --porcelain.`);
+    }
     const before = JSON.parse(readFileSync(verifyFile, 'utf8'));
     const mutations = [];
     if (before.head !== after.head) mutations.push(`HEAD changed: ${before.head} -> ${after.head}`);

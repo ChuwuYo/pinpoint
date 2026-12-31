@@ -43,8 +43,21 @@ function runGit(args) {
   return {
     ok: res.status === 0,
     stdout: (res.stdout ?? '').trimEnd(),
-    stderr: (res.stderr ?? '').trimEnd(),
+    stderr: (res.stderr || res.error?.message || '').trimEnd(),
   };
+}
+
+function parseStatusPath(raw) {
+  let filePath = raw.replace(/\r$/, '');
+  const arrowIdx = filePath.indexOf(' -> ');
+  if (arrowIdx !== -1) {
+    filePath = filePath.slice(arrowIdx + 4);
+  }
+  const trimmed = filePath.trim();
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).replace(/\\(["\\])/g, '$1');
+  }
+  return arrowIdx !== -1 ? trimmed : filePath;
 }
 
 const SECRET_PATTERNS = [
@@ -77,7 +90,7 @@ try {
   }
 
   const branch = runGit(['rev-parse', '--abbrev-ref', 'HEAD']);
-  const status = runGit(['status', '--porcelain=v1', '-uall']);
+  const status = runGit(['-c', 'core.quotepath=false', 'status', '--porcelain=v1', '-uall']);
   const stagedStat = runGit(['diff', '--cached', '--stat']);
   const unstagedStat = runGit(['diff', '--stat']);
   const worktrees = runGit(['worktree', 'list', '--porcelain']);
@@ -90,11 +103,11 @@ try {
   const untracked = [];
   const secretHazards = [];
 
-  for (const line of status.stdout ? status.stdout.split('\n') : []) {
+  for (const line of status.stdout ? status.stdout.split(/\r?\n/) : []) {
     if (line.length < 4) continue;
     const x = line[0];
     const y = line[1];
-    const file = line.slice(3).trim();
+    const file = parseStatusPath(line.slice(3));
     if (x === '?' && y === '?') {
       untracked.push(file);
     } else {
@@ -118,10 +131,10 @@ try {
     secretHazards,
     stagedStat: stagedStat.stdout || null,
     unstagedStat: unstagedStat.stdout || null,
-    worktreeCount: worktrees.ok ? worktrees.stdout.split('\n').filter((l) => l.startsWith('worktree ')).length : 1,
+    worktreeCount: worktrees.ok ? worktrees.stdout.split(/\r?\n/).filter((l) => l.startsWith('worktree ')).length : 1,
     hasSubmodules: Boolean(submodules.ok && submodules.stdout.trim()),
     commitValidators: findCommitValidators(top.stdout),
-    recentCommits: recentCommits.ok && recentCommits.stdout ? recentCommits.stdout.split('\n') : [],
+    recentCommits: recentCommits.ok && recentCommits.stdout ? recentCommits.stdout.split(/\r?\n/) : [],
   };
 
   console.log(JSON.stringify(report, null, 2));
