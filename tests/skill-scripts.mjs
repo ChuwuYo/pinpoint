@@ -153,7 +153,7 @@ try {
 
   // POSIX-only special filenames that NTFS forbids ('>', '\t').
   if (process.platform !== 'win32') {
-    writeFileSync(join(repo, '.env -> backup'), 'SECRET=3\n', 'utf8');
+    writeFileSync(join(repo, '.env.local -> backup'), 'SECRET=3\n', 'utf8');
     writeFileSync(join(repo, 'tab\tname.txt'), 'tab\n', 'utf8');
     writeFileSync(join(repo, 'a -> b.txt'), 'arrow rename\n', 'utf8');
     runGit(['add', 'a -> b.txt'], repo);
@@ -163,7 +163,7 @@ try {
     const posixSnap = runNode(snapshotScript, ['--snapshot'], subCwd);
     assert(posixSnap.status === 0, `snapshot-state posix special paths failed: ${posixSnap.stderr}`);
     const posixFiles = JSON.parse(readFileSync(JSON.parse(posixSnap.stdout).snapshotFile, 'utf8')).files;
-    assert(/^[a-f0-9]{64}$/.test(posixFiles['.env -> backup'] ?? ''), 'failed to hash .env -> backup');
+    assert(/^[a-f0-9]{64}$/.test(posixFiles['.env.local -> backup'] ?? ''), 'failed to hash .env.local -> backup');
     assert(/^[a-f0-9]{64}$/.test(posixFiles['tab\tname.txt'] ?? ''), 'failed to hash tab\\tname.txt');
     assert(/^[a-f0-9]{64}$/.test(posixFiles['c -> d.txt'] ?? ''), 'failed to hash arrow rename destination');
     assert(!('a -> b.txt' in posixFiles), 'snapshot-state leaked ORIG_PATH for arrow rename');
@@ -172,8 +172,12 @@ try {
     assert(posixCommit.status === 0, `inspect-commit-state posix special paths failed: ${posixCommit.stderr}`);
     const posixCommitOut = JSON.parse(posixCommit.stdout);
     assert(
-      posixCommitOut.secretHazards?.includes('.env -> backup'),
-      'inspect-commit-state missed .env -> backup secret hazard',
+      posixCommitOut.secretHazards?.includes('.env.local -> backup'),
+      'inspect-commit-state missed .env.local -> backup secret hazard',
+    );
+    assert(
+      posixCommitOut.untracked?.includes('tab\tname.txt'),
+      'inspect-commit-state missed tab\\tname.txt',
     );
     assert(
       posixCommitOut.staged?.some((s) => s.code === 'R' && s.file === 'c -> d.txt'),
@@ -243,7 +247,7 @@ try {
   const noPathEnv = Object.fromEntries(
     Object.entries(process.env).filter(([k]) => !/^path$/i.test(k)),
   );
-  noPathEnv.PATH = '';
+  noPathEnv.PATH = nonRepo;
   for (const [script, args] of [
     [snapshotScript, ['--snapshot']],
     [commitScript, []],
