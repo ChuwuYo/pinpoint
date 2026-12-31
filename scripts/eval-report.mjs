@@ -36,23 +36,26 @@ function groupKey(run) {
     run.scenario_revision,
     run.pinpoint_commit,
     run.model.id,
-    run.model.settings,
-    run.harness.name,
-    run.harness.version,
-    run.fixture.ref,
     run.fixture.hash,
   ]);
 }
 
+function uniqueSorted(values) {
+  return [...new Set(values)].sort((a, b) => a.localeCompare(b));
+}
+
 function renderGroup(groupRecords) {
   const first = groupRecords[0].run;
+  const settings = uniqueSorted(groupRecords.map((r) => r.run.model.settings));
+  const harnesses = uniqueSorted(groupRecords.map((r) => `${r.run.harness.name} ${r.run.harness.version}`));
+  const fixtureRefs = uniqueSorted(groupRecords.map((r) => r.run.fixture.ref));
   const lines = [];
   lines.push(`# Baseline: ${first.scenario} (revision ${first.scenario_revision})`);
   lines.push('');
-  lines.push(`- Model: ${first.model.id} (${first.model.settings})`);
-  lines.push(`- Harness: ${first.harness.name} ${first.harness.version}`);
+  lines.push(`- Model: ${first.model.id} (${settings.join(' | ')})`);
+  lines.push(`- Harness: ${harnesses.join(' | ')}`);
   lines.push(`- Pinpoint commit: ${first.pinpoint_commit}`);
-  lines.push(`- Fixture: ${first.fixture.ref} (${first.fixture.hash})`);
+  lines.push(`- Fixture: ${fixtureRefs.join(' | ')} (${first.fixture.hash})`);
   lines.push('');
   lines.push('| Condition | Rep | Status | Critical | Overall | Notes |');
   lines.push('| --- | ---: | --- | --- | --- | --- |');
@@ -101,7 +104,6 @@ const orderedGroups = [...groups.values()].sort((a, b) => {
     ra.pinpoint_commit.localeCompare(rb.pinpoint_commit) ||
     ra.scenario_revision - rb.scenario_revision ||
     ra.model.id.localeCompare(rb.model.id) ||
-    ra.harness.name.localeCompare(rb.harness.name) ||
     ra.fixture.hash.localeCompare(rb.fixture.hash)
   );
 });

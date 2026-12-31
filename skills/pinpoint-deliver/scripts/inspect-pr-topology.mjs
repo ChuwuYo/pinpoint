@@ -18,7 +18,16 @@ function runGit(args) {
     ok: res.status === 0,
     stdout: (res.stdout ?? '').trimEnd(),
     stderr: (res.stderr || res.error?.message || '').trimEnd(),
+    errorCode: res.error?.code ?? null,
   };
+}
+
+function assertGitRepo(top) {
+  if (top.ok) return;
+  if (top.errorCode === 'ENOENT') {
+    throw new Error(`git executable not found: ${top.stderr}`);
+  }
+  throw new Error(`Not inside a git repository: ${top.stderr || 'git rev-parse failed'}`);
 }
 
 function usage() {
@@ -70,14 +79,15 @@ try {
   }
 
   const top = runGit(['rev-parse', '--show-toplevel']);
-  if (!top.ok) {
-    throw new Error(`Not inside a git repository: ${top.stderr || 'git rev-parse failed'}`);
-  }
+  assertGitRepo(top);
 
   const branch = runGit(['rev-parse', '--abbrev-ref', 'HEAD']);
   const upstream = runGit(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']);
   const remotes = runGit(['remote', '-v']);
   const status = runGit(['status', '--porcelain=v1']);
+  if (!status.ok) {
+    throw new Error(`git status failed: ${status.stderr || 'unknown error'}`);
+  }
   const base = detectDefaultBase(parseBaseArg(process.argv.slice(2)));
 
   let aheadBehind = null;

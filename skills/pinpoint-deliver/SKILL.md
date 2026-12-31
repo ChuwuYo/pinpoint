@@ -27,7 +27,7 @@ Deliver reviewed changes in two strictly gated stages—local commit and remote 
 
 Run this stage when the request involves commit messages, staging, commit splitting, or creating a commit:
 
-From the target repository directory, run `node <skill-dir>/scripts/inspect-commit-state.mjs` ([scripts/inspect-commit-state.mjs](scripts/inspect-commit-state.mjs), when Node.js and `<skill-dir>` are accessible); otherwise run `git status --porcelain=v1 -uall`, `git diff --stat`, `git log -n10 --oneline`, and check hook/commitlint configs directly:
+From the target repository directory, run `node <skill-dir>/scripts/inspect-commit-state.mjs` ([scripts/inspect-commit-state.mjs](scripts/inspect-commit-state.mjs), when Node.js and `<skill-dir>` are accessible); otherwise run `git status --porcelain=v1 -uall`, `git diff --stat`, `git diff --cached --stat`, `git log -n10 --oneline`, and check hook/commitlint configs directly:
 
 1. **Establish the commit contract:** If a validator or hook checks commit messages, read its config first. Treat its rejection output as authoritative—do not guess variants or bypass it. Otherwise derive format, scopes, language, body style, and trailers from recent commits. Repo rules outrank this Skill.
 2. **Isolate scope:** Keep one coherent purpose per commit. Keep regression tests with the implementation they protect unless repo convention splits them. Include lockfiles, migrations, or generated files only when required. Exclude unrelated formatting, local artifacts, secrets (`.env`, keys, tokens), and unrelated edits.
@@ -45,7 +45,7 @@ From the target repository directory, run `node <skill-dir>/scripts/inspect-comm
 
 Run this stage when the request involves PR titles/bodies, fork or branch synchronization, pushing, PR creation, or reviewer responses:
 
-From the target repository directory, run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topology.mjs](scripts/inspect-pr-topology.mjs), when Node.js and `<skill-dir>` are accessible); otherwise run `git branch -vv`, `git remote -v`, `git status --porcelain`, and `git log --oneline <base>..HEAD` directly:
+From the target repository directory, run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topology.mjs](scripts/inspect-pr-topology.mjs), when Node.js and `<skill-dir>` are accessible); otherwise run `git branch -vv`, `git remote -v`, `git status --porcelain`, `git rev-list --left-right --count <base>...HEAD`, `git log --oneline <base>..HEAD`, and `git diff --stat <base>...HEAD` directly:
 
 1. **Establish publication state:** Read the contribution guide, PR template, reviewer feedback, and linked issue. Identify the authoritative base and contributor remote from `git remote -v` (never assume `origin/main`). Fetch current refs when online and inspect every commit and the full diff against the base. Preserve newer remote reviewer/automation commits—never force-push stale history over them. Stop and report base drift rather than rebasing or merging it inside this Skill.
 2. **Write title and evidence-backed body:** Follow repo title conventions, describing semantic behavior instead of filenames. Omit closing syntax from titles unless required. Adapt the body to the repo's PR template and change size—a small change needs only a tight summary and `Testing`, while larger changes can expand into separate headings. Never drop real details, risks, preserved behavior, or gaps:

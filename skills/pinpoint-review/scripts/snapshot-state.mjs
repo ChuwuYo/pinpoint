@@ -29,27 +29,23 @@ function usage() {
 Defaults [file] to a per-repository path under ${tmpdir()}.`);
 }
 
-function runGit(args) {
+function runGit(args, { trim = true } = {}) {
   const res = spawnSync('git', args, { encoding: 'utf8' });
   return {
     ok: res.status === 0,
     status: res.status ?? 1,
-    stdout: (res.stdout ?? '').trimEnd(),
+    stdout: trim ? (res.stdout ?? '').trimEnd() : (res.stdout ?? ''),
     stderr: (res.stderr || res.error?.message || '').trimEnd(),
+    errorCode: res.error?.code ?? null,
   };
 }
 
-function parseStatusPath(raw) {
-  let filePath = raw.replace(/\r$/, '');
-  const arrowIdx = filePath.indexOf(' -> ');
-  if (arrowIdx !== -1) {
-    filePath = filePath.slice(arrowIdx + 4);
+function assertGitRepo(top) {
+  if (top.ok) return;
+  if (top.errorCode === 'ENOENT') {
+    throw new Error(`git executable not found: ${top.stderr}`);
   }
-  const trimmed = filePath.trim();
-  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
-    return trimmed.slice(1, -1).replace(/\\(["\\])/g, '$1');
-  }
-  return arrowIdx !== -1 ? trimmed : filePath;
+  throw new Error(`Not inside a git repository: ${top.stderr || 'git rev-parse failed'}`);
 }
 
 function hashFile(repoRoot, filePath) {
@@ -70,20 +66,27 @@ function hashFile(repoRoot, filePath) {
 
 function captureState() {
   const top = runGit(['rev-parse', '--show-toplevel']);
-  if (!top.ok) {
-    throw new Error(`Not inside a git repository: ${top.stderr || 'git rev-parse failed'}`);
-  }
+  assertGitRepo(top);
   const head = runGit(['rev-parse', '--verify', 'HEAD']);
-  const status = runGit(['-c', 'core.quotepath=false', 'status', '--porcelain=v1', '-uall']);
+  const status = runGit(['status', '--porcelain=v1', '-uall', '-z'], { trim: false });
+  if (!status.ok) {
+    throw new Error(`git status failed: ${status.stderr || 'unknown error'}`);
+  }
   const stagedDiff = runGit(['diff', '--cached', '--raw']);
   const unstagedDiff = runGit(['diff', '--raw']);
 
   const files = {};
-  const lines = status.stdout ? status.stdout.split(/\r?\n/) : [];
-  for (const line of lines) {
-    if (line.length < 4) continue;
-    const filePath = parseStatusPath(line.slice(3));
+  const parts = status.stdout ? status.stdout.split('\0') : [];
+  for (let i = 0; i < parts.length; i += 1) {
+    const entry = parts[i];
+    if (entry.length < 4) continue;
+    const x = entry[0];
+    const y = entry[1];
+    const filePath = entry.slice(3);
     files[filePath] = hashFile(top.stdout, filePath);
+    if (x === 'R' || x === 'C' || y === 'R' || y === 'C') {
+      i += 1;
+    }
   }
 
   return {

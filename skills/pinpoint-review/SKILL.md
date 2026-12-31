@@ -18,7 +18,7 @@ Challenge a completed change the way a hostile reviewer would, then prove or dis
 
 Before spawning any reviewer, validate the review scope and snapshot repository state at the aggregating agent (fail once here, never inside parallel reviewers):
 
-- From the target repo directory, run `node <skill-dir>/scripts/snapshot-state.mjs --snapshot [--base <ref>]` ([scripts/snapshot-state.mjs](scripts/snapshot-state.mjs), when Node.js and `<skill-dir>` are accessible). Otherwise run pure-git preflight directly (`git rev-parse --verify <base>`, `git diff --stat`, and `git status --porcelain=v1 -uall`).
+- From the target repo directory, run `node <skill-dir>/scripts/snapshot-state.mjs --snapshot [--base <ref>]` ([scripts/snapshot-state.mjs](scripts/snapshot-state.mjs), when Node.js and `<skill-dir>` are accessible). Otherwise run pure-git preflight directly (`git rev-parse --verify <base>`, `git diff --stat <base>...HEAD` or `git diff --stat` + `git diff --cached --stat`, and `git status --porcelain=v1 -uall`).
 - If read-only execution cannot be guaranteed, compare repo state before and after review with `--verify` (or `git status --porcelain` + file hashes). Report any mutation.
 
 Assemble one neutral packet shared by every reviewer:

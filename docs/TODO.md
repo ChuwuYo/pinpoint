@@ -7,7 +7,7 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
 
 - Released version: `v0.7.3` (`50c443e`), followed by Phase 1 isolated baselines, review noise-budget update (#4), script portability/pure-git fallbacks, concise Skill anchors, and eval tooling maintenance (`v0.7.4` prep; live LLM A/B re-runs deferred until `v0.8.0`).
 - Retained in-tree evidence: `evals/runs/_synthetic/` (tooling smoke tests), `evals/runs/{12,15,16}-*/ad899e9/` (earlier review A/B check), and `evals/runs/{15,18,19,20,21}-*/50c443e/` (latest OS-isolated blinded A/B baseline, summarized in `README.md` and `README.zh-CN.md`).
-- Automated checks (`npm test`) validate skill structure, eval schemas, eval CLI tools, and skill scripts on `win32` and CI matrix.
+- Automated checks (`npm test`) validate skill structure, eval schemas, eval CLI tools, and skill scripts locally on `win32` and on `ubuntu-latest` (Node 24) in CI.
 
 ## Phase 1 — Eval Isolation & Ground-Truth Baselines
 
