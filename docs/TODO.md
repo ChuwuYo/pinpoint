@@ -5,7 +5,7 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
 
 ## Current Baseline
 
-- Released version: `v0.7.3` (`50c443e`), followed by Phase 1 isolated baselines, review noise-budget update (#4), script portability/pure-git fallbacks, concise Skill anchors, and eval tooling maintenance (`v0.7.4` prep; live LLM A/B re-runs deferred until `v0.8.0`).
+- Released version: `v0.7.4` (`c0a5b3e`), including Phase 1 isolated baselines (#3), review noise-budget update (#4), script portability/pure-git fallbacks, concise Skill invariants, and eval tooling maintenance (#5); live LLM A/B re-runs deferred until `v0.8.0`.
 - Retained in-tree evidence: `evals/runs/_synthetic/` (tooling smoke tests), `evals/runs/{12,15,16}-*/ad899e9/` (earlier review A/B check), and `evals/runs/{15,18,19,20,21}-*/50c443e/` (latest OS-isolated blinded A/B baseline, summarized in `README.md` and `README.zh-CN.md`).
 - Automated checks (`npm test`) validate skill structure, eval schemas, eval CLI tools, and skill scripts locally on `win32` and on `ubuntu-latest` (Node 24) in CI.
 
@@ -31,7 +31,8 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
 - [ ] Split `pinpoint-review` discovery vs. independent verifier in `skills/pinpoint-review/SKILL.md` and `references/reviewer-brief.md` by replacing/compressing prose (keep total length <= current):
   - Allow module/file-group fan-out on large or high-risk diffs to preserve recall.
   - Add a fresh-context read-only verifier pass that actively tries to falsify each candidate finding against code, callers, and read-only probes before reporting.
-  - Validate A/B on the Phase 1 blind-spot scenarios.
+  - Validate A/B on scenarios `15`, `18`, `19`, and `20` (tracking Precision/Recall/F1 and watching for `should-fix` severity inflation after uncapping `should-fix` in `v0.7.4`).
+- [ ] Replace the scattered pre-push checks in `skills/pinpoint-deliver/SKILL.md` with one principle: verify live remote branch and PR state before pushing or updating, never relying on earlier-turn assumptions.
 - [x] Add anti-overfitting and hidden-boundary anchors to `skills/pinpoint/SKILL.md` (net <= 3 lines merged into Section 5 / Final Gate):
   - [x] Require regression tests to remain mutation-valid (fail when the fix logic is reverted or inverted, without input special-casing or over-mocking).
   - [x] Check hidden-boundary cases (null/empty, extremes, sibling paths, error recovery) before claiming a fix.
