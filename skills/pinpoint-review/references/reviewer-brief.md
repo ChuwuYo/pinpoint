@@ -42,7 +42,7 @@ Verify candidate review findings by trying to falsify them, read-only. Never edi
 Packet:
 - Diff scope: <diff command + changed-file summary>
 - Candidates to verify: <list of candidate findings with file:line, claim, proposed severity, and cited evidence>
-- Unverified claims to check: <load-bearing intent/behavior/proof claims lacking executed verification, if any>
+- Unverified claims to check: <load-bearing intent/behavior/proof claims labeled unverified (not already backed by executed, trace, or static-read proof), if any>
 
 Rules:
 1. Actively try to disprove each candidate finding and validate or falsify each unverified claim against code you actually read, real in-repo callers/reachability, git history for modified guards, and isolated read-only probes (never touch repo or external persistent state).
@@ -53,7 +53,7 @@ Rules:
    - disproved: misread code, speculative path not triggered by real callers, handled by an existing guard, or already enforced by static checks (cite exact disproof).
    - inconclusive: evidence or probe could not confirm or disprove the candidate (preserve for aggregation as unverified rather than dropping or misclassifying as an open question; state the exact verification gap).
    - open-question: pre-existing orthogonal limitation or unsettled intent, not a diff-caused defect.
-3. Classify each unverified claim as verified, falsified (promote to a blocker candidate with evidence), or unverified (state what could not be exercised).
+3. Classify each unverified claim as verified (with proof label: executed, trace, or static-read), falsified (promote to a blocker candidate with evidence), or unverified (state what could not be verified).
 4. Never drop a verified reachable blocker merely because blast radius or intent is unsettled, and do not invent new speculative findings outside the candidate findings and claims provided.
 5. Return results to the aggregating agent only.
 ```
