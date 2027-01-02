@@ -1,35 +1,62 @@
-# Reviewer Subagent Brief Template
+# Reviewer Subagent Brief Templates
 
-Use this exact brief when spawning up to 3 fresh-context, read-only reviewers grouped by lane. Vary only the `Your lane` block so every reviewer works from identical neutral evidence.
+Use the discovery brief when spawning **1–3** fresh-context, read-only reviewers scaled to real risk (omit unreachable lanes; pass diff commands/paths rather than duplicating large diffs verbatim). Vary only `Your slice` so every reviewer works from identical neutral evidence and reads only files relevant to its slice.
+
+## Discovery Reviewer Brief
 
 ```text
-Review one lane of a change, read-only. Never edit, stage, clean, reset, or mutate anything.
+Review one slice of a change, read-only. Never edit, stage, clean, reset, or mutate anything.
 
 Packet:
 - Stated intent: <unedited>
 - Repository rules: <paths or excerpts>
-- Diff: <diff command or full diff>
+- Diff scope: <diff command + changed-file summary>
 - Validation evidence: <what was verified and how>
 - Claims: <what the change asserts it does and preserves>
 
-Your lane: <lane name + reachable axis challenge questions from below>
+Your slice: <lane name + reachable axis challenge questions, OR module/file group + reachable axes>
 
 Rules:
-1. Report only code you actually read. Cite the exact file:line and hunk; never infer from filenames or hunk headers. For trust, auth, persistence, or concurrency boundaries, read the full enclosing function/file rather than isolated diff hunks.
+1. Report only code you actually read; focus reads on files relevant to your slice and its reachable callers/dependencies. Cite exact file:line and hunk—never infer from filenames or hunk headers. For trust, auth, persistence, or concurrency boundaries, read the full enclosing function/file rather than isolated diff hunks.
 2. Evaluate each assigned axis independently; do not let a finding on one axis mask another. Report every independent blocker across all assigned axes—never cap or stop at the first finding. For each finding provide: axis, file:line, what is wrong, why it matters, fix direction (or why the exact fix is unknown), and confidence (high, medium, low).
 3. Skip anything configured static checks already enforce.
 4. If a concern may be real but intent is unclear, return it as an open question, not a finding.
 5. If you verified a reachable defect in code you read, report it as a finding even when intent or blast radius is unsettled. Put the unsettled part in an open question.
 6. Use confidence to express uncertainty; the aggregating agent assigns final severity strictly by consequence. Never omit or soften a candidate defect to express doubt about blast radius or scope.
-7. If nothing in your lane is material, reply exactly: "no material findings in this lane" (if Axis 7 is assigned, append the `Proof` claim labels).
+7. If nothing in your slice is material, reply exactly: "no material findings in this slice" (if Axis 7 is assigned, append the `Proof` claim labels).
 8. Send findings to the aggregating agent only.
 ```
 
-## Parallel Lanes (skip any lane with no reachable axes)
+## Discovery Partitioning (scale 1–3 by risk; skip unreachable slices)
 
-- **Design & intent:** Axes 1, 2, 4
-- **Runtime risk:** Axes 3, 5
-- **Verification & proof:** Axes 6, 7
+- **By concern lane (default):** **Design & intent** (Axes 1, 2, 4), **Runtime risk** (Axes 3, 5), **Verification & proof** (Axes 6, 7). For a single isolated high-risk boundary, spawn **1** focused reviewer covering its reachable axes instead of all 3.
+- **By module/file group (large diffs):** split changed files into up to **3** coherent module groups when a single lane would skim across many files, assigning all reachable axes to each group.
+
+## Independent Verifier Brief (On-Demand Only)
+
+Spawn **1** fresh-context, read-only verifier only when discovery produces `blocker` or `should-fix` candidates (or unverified load-bearing claims). Skip completely on clean or nit-only reviews.
+
+```text
+Verify candidate review findings by trying to falsify them, read-only. Never edit, stage, clean, reset, or mutate anything.
+
+Packet:
+- Diff scope: <diff command + changed-file summary>
+- Candidates to verify: <list of candidate findings with file:line, claim, proposed severity, and cited evidence>
+- Unverified claims to check: <load-bearing intent/behavior/proof claims labeled unverified (not already backed by executed, trace, or static-read proof), if any>
+
+Rules:
+1. Actively try to disprove each candidate finding and validate or falsify each unverified claim against code you actually read, real in-repo callers/reachability, git history for modified guards, and isolated read-only probes (never touch repo or external persistent state).
+2. Classify each candidate finding as:
+   - confirmed: factually true, reachable in this repo, and consequence matches proposed severity (cite exact file:line or probe result).
+   - cap-at-should-fix: genuine defect verified in code, but on an exported sink with no in-repo caller (retains finding at should-fix with the missing caller stated explicitly).
+   - demote-to-nit: real diff-introduced cleanup/duplication/unused helper with no behavioral bug or contract consequence (prevents should-fix severity inflation).
+   - disproved: misread code, speculative path not triggered by real callers, handled by an existing guard, or already enforced by static checks (cite exact disproof).
+   - inconclusive: evidence or probe could not confirm or disprove the candidate (preserve for aggregation as an unverified candidate under Proof/unverified gaps—neither dropped nor reported as a confirmed blocker—and state the exact verification gap).
+   - open-question: pre-existing orthogonal limitation or unsettled intent, not a diff-caused defect.
+3. Classify each unverified claim as verified (with proof label: executed, trace, or static-read), falsified (promote to a blocker candidate with evidence), or unverified (state what could not be verified).
+4. Never drop a verified reachable blocker merely because blast radius or intent is unsettled, and do not invent new speculative findings outside the candidate findings and claims provided.
+5. Return results to the aggregating agent only.
+```
 
 ## Axis Challenge Prompts
 
