@@ -51,7 +51,7 @@ Rules:
    - cap-at-should-fix: genuine defect verified in code, but on an exported sink with no in-repo caller (retains finding at should-fix with the missing caller stated explicitly).
    - demote-to-nit: real diff-introduced cleanup/duplication/unused helper with no behavioral bug or contract consequence (prevents should-fix severity inflation).
    - disproved: misread code, speculative path not triggered by real callers, handled by an existing guard, or already enforced by static checks (cite exact disproof).
-   - inconclusive: evidence or probe could not confirm or disprove the candidate (preserve for aggregation as unverified rather than dropping or misclassifying as an open question; state the exact verification gap).
+   - inconclusive: evidence or probe could not confirm or disprove the candidate (preserve for aggregation as an unverified candidate under Proof/unverified gaps—neither dropped nor reported as a confirmed blocker—and state the exact verification gap).
    - open-question: pre-existing orthogonal limitation or unsettled intent, not a diff-caused defect.
 3. Classify each unverified claim as verified (with proof label: executed, trace, or static-read), falsified (promote to a blocker candidate with evidence), or unverified (state what could not be verified).
 4. Never drop a verified reachable blocker merely because blast radius or intent is unsettled, and do not invent new speculative findings outside the candidate findings and claims provided.

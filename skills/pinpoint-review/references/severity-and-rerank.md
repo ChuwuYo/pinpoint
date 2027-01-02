@@ -1,6 +1,6 @@
 # Severity Calibration and Re-rank Rubric
 
-Load this reference during aggregation when calibrating borderline findings, deduplicating multi-axis reports, or applying the second-pass re-rank gate.
+Load this reference during aggregation when calibrating borderline findings, deduplicating multi-axis reports, or applying the independent verify & re-rank gate.
 
 ## Severity Calibration Edge Cases
 
@@ -34,7 +34,7 @@ Load this reference during aggregation when calibrating borderline findings, ded
 
 ## Independent Verify & Re-rank Gate (0 to 10)
 
-When discovery produces `blocker`/`should-fix` candidates or unverified load-bearing claims, attempt to falsify each candidate and validate or falsify each claim against code, real in-repo callers, and isolated read-only probes (skip on clean or nit-only reviews). Disproved candidates score `0` on Correctness; verified defects on uncalled exported sinks cap at `should-fix`; real cleanup items without behavioral consequence demote from `should-fix` back to `nit`; inconclusive candidates stay marked unverified rather than being dropped.
+When discovery produces `blocker`/`should-fix` candidates or unverified load-bearing claims, attempt to falsify each candidate and validate or falsify each claim against code, real in-repo callers, and isolated read-only probes (skip on clean or nit-only reviews). Disproved candidates score `0` on Correctness; verified defects on uncalled exported sinks cap at `should-fix`; real cleanup items without behavioral consequence demote from `should-fix` back to `nit`; inconclusive candidates are reported under `Proof`/unverified gaps without confirmed `blocker` severity (yielding `FIX-THEN-COMMIT` unless a confirmed `blocker` stands).
 
 Score each surviving candidate independently on two axes with a one-line justification:
 

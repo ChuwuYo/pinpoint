@@ -58,7 +58,7 @@ Challenge the change along each axis the diff can actually reach; exclude unreac
 6. **Test quality:** Check whether each new or changed test would fail if the code were broken, or merely imitates the implementation. Flag missing executed tests on high-risk boundaries (auth, security, persistence, destructive ops, external protocols, concurrency invariants).
 7. **Claims vs. evidence:** Review proof before trusting code. Flag completion, preservation, performance, or coverage claims not backed by the real runtime path (not a mock, stub, or bypassed boundary).
 
-**Risk-based depth:** Scale discovery to real risk, not raw file count. Keep routine or mechanical diffs local in `single-reviewer` mode (disclose it). When the harness supports subagents and the diff crosses high-risk boundaries (security, auth, persistence, concurrency, destructive ops, external protocols) or cross-module contracts/shared state, spawn only the needed fresh-context, read-only discovery reviewers—from **1** focused reviewer for a single isolated boundary up to **3** parallel lanes (**Design & intent** Axes 1/2/4, **Runtime risk** Axes 3/5, **Verification & proof** Axes 6/7; or partitioned by module/file group on large diffs to prevent attention loss; see [references/reviewer-brief.md](references/reviewer-brief.md)). Report `Mode: independent-axis` and have each reviewer inspect only files relevant to its slice.
+**Risk-based depth:** Scale discovery to real risk, not raw file count. Keep routine or mechanical diffs local in `single-reviewer` mode (disclose it). When the harness supports subagents and the diff crosses high-risk boundaries (security, auth, persistence, concurrency, destructive ops, external protocols) or cross-module contracts/shared state, spawn only the needed fresh-context, read-only discovery reviewers—from **1** focused reviewer for a single isolated boundary up to **3** parallel lanes (**Design & intent** Axes 1/2/4, **Runtime risk** Axes 3/5, **Verification & proof** Axes 6/7; or partitioned by module/file group on large diffs to prevent attention loss; see [references/reviewer-brief.md](references/reviewer-brief.md)). Report `Mode: independent-axis` with the slice count/split (e.g., 1 focused reviewer, concern lanes, or module groups) and have each reviewer inspect only files relevant to its slice.
 
 ## 4. Aggregate, Verify, and Enforce the Noise Budget
 
@@ -87,7 +87,7 @@ Confidence (`high`, `medium`, `low`) carries uncertainty; never lower a finding'
 - **Correctness:** factually true and reachable in this diff?
 - **Actionability:** concrete fix direction, verification step, or explicit reason the exact patch is unknown?
 
-Drop disproved findings or any score of `0`, adjust capped/inflated severities (`should-fix` vs. `nit`), keep inconclusive findings marked unverified rather than dropping them, record verified/falsified/unverified claim outcomes, and re-rank the rest.
+Drop disproved findings or any score of `0`, adjust capped/inflated severities (`should-fix` vs. `nit`), record verified/falsified/unverified claim outcomes, report inconclusive candidates under `Proof`/unverified gaps without confirmed `blocker` severity (yielding `FIX-THEN-COMMIT` when no confirmed `blocker` stands), and re-rank the rest.
 
 **Noise Budget:**
 
