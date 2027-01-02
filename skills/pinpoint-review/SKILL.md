@@ -25,7 +25,7 @@ Assemble one neutral packet shared by every reviewer:
 
 - **Stated intent (unedited):** issue, user request, spec excerpt, or change description.
 - **Repository rules:** paths or excerpts that constrain the change.
-- **Diff:** against the authoritative base, with exact scope stated (`git diff` for unstaged, `git diff --cached` for staged, both for mixed work, or the requested range).
+- **Diff:** exact scope (`git diff`, `git diff --cached`, both, or `base...HEAD`) and changed-file summary—pass commands/paths rather than duplicating large diffs verbatim across lanes.
 - **Validation evidence:** what was verified and how (including reproduction evidence for defect fixes).
 - **Intended-behavior claims:** what the change asserts it does and preserves.
 
@@ -58,9 +58,9 @@ Challenge the change along each axis the diff can actually reach; exclude unreac
 6. **Test quality:** Check whether each new or changed test would fail if the code were broken, or merely imitates the implementation. Flag missing executed tests on high-risk boundaries (auth, security, persistence, destructive ops, external protocols, concurrency invariants).
 7. **Claims vs. evidence:** Review proof before trusting code. Flag completion, preservation, performance, or coverage claims not backed by the real runtime path (not a mock, stub, or bypassed boundary).
 
-**Risk-based depth:** When the harness supports subagents and the diff touches high-risk boundaries (security, auth, persistence, destructive ops, external protocols) or multiple modules needing deep reading, spawn up to **3** fresh-context, read-only reviewers grouped by lane (see [references/reviewer-brief.md](references/reviewer-brief.md)): **Design & intent** (Axes 1, 2, 4), **Runtime risk** (Axes 3, 5), and **Verification & proof** (Axes 6, 7). Omit any lane with no reachable axes, and still report `Mode: independent-axis`. Otherwise review locally in single-reviewer mode and disclose it.
+**Risk-based depth:** Scale discovery to real risk, not raw file count. Keep routine or mechanical diffs local in `single-reviewer` mode (disclose it). When the harness supports subagents and the diff crosses high-risk boundaries (security, auth, persistence, concurrency, destructive ops, external protocols) or cross-module contracts/shared state, spawn only the needed fresh-context, read-only discovery reviewers—from **1** focused reviewer for a single isolated boundary up to **3** parallel lanes (**Design & intent** Axes 1/2/4, **Runtime risk** Axes 3/5, **Verification & proof** Axes 6/7; or partitioned by module/file group on large diffs to prevent attention loss; see [references/reviewer-brief.md](references/reviewer-brief.md)). Report `Mode: independent-axis` and have each reviewer inspect only files relevant to its slice.
 
-## 4. Aggregate, Score, and Enforce the Noise Budget
+## 4. Aggregate, Verify, and Enforce the Noise Budget
 
 The aggregating agent (never a lane reviewer) merges all reports:
 
@@ -83,11 +83,11 @@ Assign severity strictly by consequence (read [references/severity-and-rerank.md
 
 Confidence (`high`, `medium`, `low`) carries uncertainty; never lower a finding's severity to express doubt about blast radius or intent. Sort surviving findings deterministically before numbering: `(blocker > should-fix)` first, then `(high > medium > low)`, then `file:line`.
 
-**Second-pass Re-rank Gate:** Score every surviving finding (0–10) with a one-line justification:
-- **Correctness:** factually true of this diff?
+**Independent Verify & Re-rank Gate:** When discovery produces `blocker` or `should-fix` candidates (or unverified load-bearing claims), challenge each candidate as a skeptical falsifier—spawning one fresh-context, read-only verifier subagent when supported (see [references/reviewer-brief.md](references/reviewer-brief.md)); skip the verifier on clean or nit-only reviews. Try to disprove each candidate against code, real callers, and isolated read-only probes, and confirm every `should-fix` has a real consequence rather than an inflated `nit`. Score survivors (0–10) on:
+- **Correctness:** factually true and reachable in this diff?
 - **Actionability:** concrete fix direction, verification step, or explicit reason the exact patch is unknown?
 
-Drop any finding scoring `0` on either axis and re-rank the rest.
+Drop any disproved finding or any score of `0` on either axis, demote inflated `should-fix` candidates back to `nit`, and re-rank the rest.
 
 **Noise Budget:**
 

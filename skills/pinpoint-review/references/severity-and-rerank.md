@@ -32,7 +32,9 @@ Load this reference during aggregation when calibrating borderline findings, ded
   2. Confidence within each severity: `high` -> `medium` -> `low`.
   3. Primary `file:line` in lexical order as a tie-breaker.
 
-## Second-Pass Re-rank Gate (0 to 10)
+## Independent Verify & Re-rank Gate (0 to 10)
+
+When discovery produces `blocker` or `should-fix` candidates (or unverified load-bearing claims), attempt to falsify each candidate first against code, real in-repo callers, and isolated read-only probes (skip on clean or nit-only reviews). Disproved candidates score `0` on Correctness; real cleanup items without behavioral consequence demote from `should-fix` back to `nit`.
 
 Score each surviving candidate independently on two axes with a one-line justification:
 
