@@ -47,14 +47,14 @@ Run this stage when the request involves PR titles/bodies, fork or branch synchr
 
 Run `node <skill-dir>/scripts/inspect-pr-topology.mjs` ([scripts/inspect-pr-topology.mjs](scripts/inspect-pr-topology.mjs)) from the target repo, or use `git` directly to inspect branch tracking, remotes, ahead/behind counts, commits and diff against the base, worktree state, and PR templates:
 
-1. **Verify live remote and PR state:** Never rely on earlier-turn assumptions—before drafting, pushing, or updating a PR, inspect live remotes, current fetched refs, the target PR's current state, linked context (guides, templates, issues, review feedback), and the full diff against the authoritative base. Stop and report if remote history diverged, base drifted, or the target PR is no longer open.
+1. **Verify live remote and PR state:** Never rely on earlier-turn assumptions or cached local refs—before drafting, pushing, or updating a PR, identify the authoritative base and contributor remote from `git remote -v`, fetch current refs when online (`inspect-pr-topology.mjs` never fetches), inspect live PR state and linked context (guides, templates, issues, review feedback), and review the full diff against the base. Stop and report if remote history diverged, base drifted, or the target PR is no longer open.
 2. **Write title and evidence-backed body:** Follow repo title conventions, describing semantic behavior instead of filenames. Omit closing syntax from titles unless required. Adapt the body to the repo's PR template and change size—a small change needs only a tight summary and `Testing`, while larger changes can expand into separate headings. Never drop real details, risks, preserved behavior, or gaps:
    - **Summary (and behavior):** user-visible problem, corrected behavior, and important behavior intentionally preserved.
    - **Root cause:** concrete runtime mechanism, when non-obvious.
    - **Changes & scope:** meaningful implementation changes, reused boundaries, and reached paths/platforms/modes/formats (with evidence gaps).
    - **Testing:** include whenever the change touches code/tests or ran checks—cover **Automated** (exact commands and outcomes), **Artifact or manual** (scenario, environment, observation), and **Unverified** (reachable boundaries not exercised). Omit empty sub-items rather than writing `none`, and never claim unverified platforms, formats, accessibility, or zero impact.
 3. **Publish (only when explicitly authorized):**
-   - Re-verify live remote branch and PR state immediately before pushing, push only the intended branch, and confirm the updated remote ref.
+   - Re-fetch when online and re-verify live remote branch and PR state immediately before pushing, push only the intended branch, and confirm the updated remote ref.
    - Create or update the PR against the authoritative base, then verify its URL, title, body, linkage, branches, and draft state.
    - Never merge, deploy, tag, or delete branches.
 4. **Respond to review:** Verify reviewer claims against current code and contracts before editing. State what changed, what stayed unchanged, and what still needs verification. Update the PR body whenever changes alter mechanism, scope, or evidence.

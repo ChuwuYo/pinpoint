@@ -25,7 +25,7 @@ Assemble one neutral packet shared by every reviewer:
 
 - **Stated intent (unedited):** issue, user request, spec excerpt, or change description.
 - **Repository rules:** paths or excerpts that constrain the change.
-- **Diff:** exact scope (`git diff`, `git diff --cached`, both, or `base...HEAD`) and changed-file summary—pass commands/paths rather than duplicating large diffs verbatim across lanes.
+- **Diff:** exact scope (`git diff`, `git diff --cached`, both, `base...HEAD`, or the requested range) and changed-file summary—pass commands/paths rather than duplicating large diffs verbatim across lanes.
 - **Validation evidence:** what was verified and how (including reproduction evidence for defect fixes).
 - **Intended-behavior claims:** what the change asserts it does and preserves.
 
@@ -83,11 +83,11 @@ Assign severity strictly by consequence (read [references/severity-and-rerank.md
 
 Confidence (`high`, `medium`, `low`) carries uncertainty; never lower a finding's severity to express doubt about blast radius or intent. Sort surviving findings deterministically before numbering: `(blocker > should-fix)` first, then `(high > medium > low)`, then `file:line`.
 
-**Independent Verify & Re-rank Gate:** When discovery produces `blocker` or `should-fix` candidates (or unverified load-bearing claims), challenge each candidate as a skeptical falsifier—spawning one fresh-context, read-only verifier subagent when supported (see [references/reviewer-brief.md](references/reviewer-brief.md)); skip the verifier on clean or nit-only reviews. Try to disprove each candidate against code, real callers, and isolated read-only probes, and confirm every `should-fix` has a real consequence rather than an inflated `nit`. Score survivors (0–10) on:
+**Independent Verify & Re-rank Gate:** When discovery produces `blocker`/`should-fix` candidates or unverified load-bearing claims, challenge each candidate and claim as a skeptical falsifier—spawning one fresh-context, read-only verifier subagent when supported (see [references/reviewer-brief.md](references/reviewer-brief.md)); skip on clean or nit-only reviews. Try to disprove each candidate and validate or falsify each claim against code, real callers, and isolated read-only probes, confirming every `should-fix` has a real consequence rather than an inflated `nit`. Score surviving findings (0–10) on:
 - **Correctness:** factually true and reachable in this diff?
 - **Actionability:** concrete fix direction, verification step, or explicit reason the exact patch is unknown?
 
-Drop any disproved finding or any score of `0` on either axis, demote inflated `should-fix` candidates back to `nit`, and re-rank the rest.
+Drop disproved findings or any score of `0`, adjust capped/inflated severities (`should-fix` vs. `nit`), keep inconclusive findings marked unverified rather than dropping them, record verified/falsified/unverified claim outcomes, and re-rank the rest.
 
 **Noise Budget:**
 

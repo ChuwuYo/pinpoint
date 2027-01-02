@@ -41,7 +41,7 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
 ## Phase 3 — Small Maintenance
 
 - [x] Add `"no-skill"` to `conditions` in `evals/scenarios/{15,16}-*/scenario.json` so metadata matches the `ad899e9` A/B runs.
-- [ ] Re-baseline `evals/trigger/` for the current 3-skill catalog the next time a trigger evaluation pass runs (static dataset and `catalog.json` rev 7 already match current 3-skill frontmatter verbatim).
+- [ ] Re-baseline `evals/trigger/` for the current 3-skill catalog the next time a trigger evaluation pass runs (JSONL dataset already targets the 3-skill catalog and `catalog.json` rev 7 matches current frontmatter descriptions verbatim; only the live trigger run remains).
 - [x] Fix `eval-report.mjs` so it does not mix metadata across commits before deciding whether to regenerate per-commit `evals/baselines/<ref>/` summaries for the next release.
 
 ## Phase 4 — Beyond Pure Skills (Evidence-Triggered Only)
