@@ -28,11 +28,11 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
   - [x] Keep unambiguous `.mjs` over plain `.js` (plain `.js` breaks across ESM/CJS `package.json` boundaries and still requires Node.js).
   - [x] Verify degradation on Windows, non-Node repos, and restricted `<skill-dir>` sandboxes.
   - [x] Guarantee equivalent pure-`git` fallbacks so core guardrails never fail if scripts cannot run or are skipped.
-- [ ] Split `pinpoint-review` discovery vs. independent verifier in `skills/pinpoint-review/SKILL.md` and `references/reviewer-brief.md` by replacing/compressing prose (keep total length <= current):
-  - Allow module/file-group fan-out on large or high-risk diffs to preserve recall.
-  - Add a fresh-context read-only verifier pass that actively tries to falsify each candidate finding against code, callers, and read-only probes before reporting.
-  - Validate A/B on scenarios `15`, `18`, `19`, and `20` (tracking Precision/Recall/F1 and watching for `should-fix` severity inflation after uncapping `should-fix` in `v0.7.4`).
-- [ ] Replace the scattered pre-push checks in `skills/pinpoint-deliver/SKILL.md` with one principle: verify live remote branch and PR state before pushing or updating, never relying on earlier-turn assumptions.
+- [x] Split `pinpoint-review` discovery vs. on-demand independent verifier in `skills/pinpoint-review/SKILL.md` (`144` lines, zero net growth), `references/reviewer-brief.md`, and `references/severity-and-rerank.md`:
+  - [x] Tighten subagent discovery to high-risk boundaries or cross-module contracts/shared state (scaling `0 -> 1..3` by real risk, with module/file-group partitioning on large diffs and lean diff-scope packets).
+  - [x] Add an on-demand fresh-context read-only verifier pass (only when `blocker`/`should-fix` candidates or unverified claims exist) to falsify false positives and demote inflated `should-fix` candidates back to `nit`.
+- [x] Replace scattered pre-push checks in `skills/pinpoint-deliver/SKILL.md` (`78` lines) with one unified principle: verify live remote branch and PR state before drafting, pushing, or updating, never relying on earlier-turn assumptions.
+- [ ] Run `v0.8.0` blinded OS-isolated A/B validation on scenarios `15`, `18`, `19`, and `20` via `scripts/eval-isolate.mjs` (tracking Precision/Recall/F1, subagent trigger discipline, and `should-fix` severity inflation after `v0.7.4` + verifier updates; frozen rubrics `15`/`18`/`19`/`20` already cover nit-vs-should-fix calibration and safe-helper false positives).
 - [x] Add anti-overfitting and hidden-boundary anchors to `skills/pinpoint/SKILL.md` (net <= 3 lines merged into Section 5 / Final Gate):
   - [x] Require regression tests to remain mutation-valid (fail when the fix logic is reverted or inverted, without input special-casing or over-mocking).
   - [x] Check hidden-boundary cases (null/empty, extremes, sibling paths, error recovery) before claiming a fix.
@@ -41,7 +41,7 @@ Completed Phase 0–5 logs and older superseded run records live in Git history.
 ## Phase 3 — Small Maintenance
 
 - [x] Add `"no-skill"` to `conditions` in `evals/scenarios/{15,16}-*/scenario.json` so metadata matches the `ad899e9` A/B runs.
-- [ ] Re-baseline `evals/trigger/` for the current 3-skill catalog the next time a trigger evaluation pass runs.
+- [ ] Re-baseline `evals/trigger/` for the current 3-skill catalog the next time a trigger evaluation pass runs (static dataset and `catalog.json` rev 7 already match current 3-skill frontmatter verbatim).
 - [x] Fix `eval-report.mjs` so it does not mix metadata across commits before deciding whether to regenerate per-commit `evals/baselines/<ref>/` summaries for the next release.
 
 ## Phase 4 — Beyond Pure Skills (Evidence-Triggered Only)
